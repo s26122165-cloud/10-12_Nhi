@@ -196,9 +196,9 @@
                         onerror="this.src='https://placehold.co/150x150/080810/00f3ff?text=AVATAR'"
                     >
                 </div>
-                <!-- Floating Cyber Badge -->
+                <!-- Floating Cyber Badge (Đã cập nhật lên LV.07) -->
                 <span class="absolute bottom-0 right-0 z-20 bg-cyber-magenta text-white font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-white shadow-lg uppercase tracking-wider">
-                    LV.06
+                    LV.07
                 </span>
             </div>
 
@@ -210,14 +210,14 @@
                 網頁前端程式設計 // MISSION CONTROL HUB
             </p>
 
-            <!-- Mission Clearance Level XP Bar -->
+            <!-- Mission Clearance Level XP Bar (Đã cập nhật lên 7/16) -->
             <div class="w-full max-w-md mx-auto bg-black/60 rounded-full p-1 border border-cyber-cyan/30 shadow-inner">
                 <div class="flex justify-between text-[11px] font-mono px-2 mb-1 text-slate-300">
                     <span class="text-cyber-cyan">闖關總進度 (MISSION PROGRESS)</span>
-                    <span class="text-cyber-magenta font-bold">6 / 16 CLEARED (37.5%)</span>
+                    <span class="text-cyber-magenta font-bold">7 / 16 CLEARED (43.75%)</span>
                 </div>
                 <div class="w-full bg-slate-900 h-3 rounded-full overflow-hidden relative">
-                    <div class="bg-gradient-to-r from-cyber-cyan to-cyber-magenta h-full rounded-full transition-all duration-1000 shadow-glow" style="width: 37.5%"></div>
+                    <div class="bg-gradient-to-r from-cyber-cyan to-cyber-magenta h-full rounded-full transition-all duration-1000 shadow-glow" style="width: 43.75%"></div>
                 </div>
             </div>
         </header>
@@ -360,8 +360,29 @@
                         <span>➔</span>
                     </div>
                 </a>
+
+                <!-- BUTTON 7: UNLOCKED (MỚI MỞ KHÓA) -->
+                <a href="w7/index.html" onmouseenter="playHoverSFX()" onclick="playClickSFX()" class="card-active glass-panel rounded-xl p-5 border border-cyber-cyan/50 block relative group">
+                    <div class="tech-corner tech-tl border-cyber-cyan"></div>
+                    <div class="tech-corner tech-tr border-cyber-cyan"></div>
+                    <div class="tech-corner tech-bl border-cyber-cyan"></div>
+                    <div class="tech-corner tech-br border-cyber-cyan"></div>
+
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="font-mono text-xs text-cyber-cyan bg-cyber-cyan/10 px-2 py-0.5 rounded border border-cyber-cyan/30">WEEK 07</span>
+                        <span class="inline-flex items-center gap-1 font-mono text-[10px] text-cyber-green font-bold bg-cyber-green/10 px-2 py-0.5 rounded border border-cyber-green/40">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyber-green animate-pulse"></span> 已解鎖
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white group-hover:text-cyber-cyan transition font-sans mb-1">Week 7 - 期中專題展示作品</h3>
+                    <p class="text-xs text-slate-400 font-mono mb-4"></p>
+                    <div class="flex items-center justify-between font-mono text-xs text-cyber-cyan group-hover:translate-x-1 transition">
+                        <span>LAUNCH MISSION</span>
+                        <span>➔</span>
+                    </div>
+                </a>
                
-                <!-- BUTTONS 7 to 16: LOCKED (Dynamically Generated via JS) -->
+                <!-- BUTTONS 8 to 16: LOCKED (Dynamically Generated via JS) -->
 
             </div>
         </section>
@@ -374,11 +395,10 @@
 
     
     <script>
-        // --- 1. GENERATE LOCKED BUTTONS 7 TO 16 ---
+        // --- 1. GENERATE LOCKED BUTTONS 8 TO 16 ---
         const missionGrid = document.getElementById('missionGrid');
        
         const upcomingTitles = [
-            "期中專題展示作品",
             "API 非同步資料串接",
             "JSON 與 Weather API 應用",
             "Tailwind CSS 快速開發",
@@ -390,8 +410,8 @@
             "課程結業與未來展望"
         ];
 
-        for (let i = 7; i <= 16; i++) {
-            const titleIndex = i - 7;
+        for (let i = 8; i <= 16; i++) {
+            const titleIndex = i - 8;
             const weekNum = i < 10 ? `0${i}` : i;
             const titleText = upcomingTitles[titleIndex] || `關卡 ${i} - 待定主題`;
 
