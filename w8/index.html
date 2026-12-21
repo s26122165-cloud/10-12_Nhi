@@ -1,861 +1,978 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>今天喝什麼？｜手搖飲隨機轉盤</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans TC -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <!-- Canvas Confetti for Celebration -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聖誕猜剪影遊戲</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC for crisp Traditional Chinese typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans TC"', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: '#FAF5EE',
-                        milk: '#F2E7D8',
-                        caramel: '#C87D4B',
-                        'caramel-dark': '#A65D2E',
-                        boba: '#3E2723',
-                        matcha: '#7A9A6B',
-                        berry: '#D96B6B',
-                        taro: '#8E7AB5',
-                        lemon: '#E8B84A',
-                    }
-                }
-            }
-        }
-    </script>
+  <style>
+    :root {
+      --christmas-red: #C41E3A;
+      --christmas-dark-red: #8B1E1E;
+      --christmas-green: #1E5631;
+      --christmas-gold: #D4AF37;
+      --cream-bg: #FFF9F0;
+    }
 
-    <style>
-        body {
-            background-color: #FAF5EE;
-            background-image: radial-gradient(#E8D8C4 1px, transparent 1px);
-            background-size: 24px 24px;
-            color: #3E2723;
-        }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--christmas-red);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(30, 86, 49, 0.25) 0%, transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(139, 30, 30, 0.5) 0%, transparent 60%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #2c1810;
+    }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F2E7D8;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #C87D4B;
-            border-radius: 9999px;
-        }
+    /* Cozy living room cream frame */
+    .living-room-panel {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FFF6E8 100%);
+      box-shadow: 0 20px 50px rgba(72, 10, 18, 0.35), inset 0 0 0 4px rgba(212, 175, 55, 0.35);
+    }
 
-        /* Wheel Pointer Bounce */
-        @keyframes pointerTick {
-            0%, 100% { transform: translateX(-50%) rotate(0deg); }
-            50% { transform: translateX(-50%) rotate(-12deg); }
-        }
-        .pointer-tick {
-            animation: pointerTick 0.15s ease-in-out infinite;
-        }
+    /* Circular shadow card */
+    .shadow-card {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .shadow-card:hover {
+      transform: translateY(-6px) scale(1.04);
+      box-shadow: 0 14px 28px rgba(139, 30, 30, 0.28);
+    }
+    .shadow-card:active {
+      transform: scale(0.97);
+    }
 
-        /* Result Card Pop-in */
-        @keyframes popIn {
-            0% { transform: scale(0.85); opacity: 0; }
-            60% { transform: scale(1.03); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .animate-pop-in {
-            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
+    /* Silhouette filter: turns any SVG content into solid dark crimson/maroon #8B1E1E */
+    .is-silhouette svg {
+      filter: brightness(0) saturate(100%) invert(16%) sepia(72%) saturate(2620%) hue-rotate(344deg) brightness(86%) contrast(94%);
+      transition: filter 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
 
-        /* Button pulse */
-        .spin-btn {
-            box-shadow: 0 6px 0 #8F4D22, 0 12px 20px rgba(200, 125, 75, 0.35);
-            transition: all 0.15s ease;
-        }
-        .spin-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 0 #8F4D22, 0 15px 25px rgba(200, 125, 75, 0.4);
-        }
-        .spin-btn:active:not(:disabled) {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #8F4D22, 0 4px 10px rgba(200, 125, 75, 0.3);
-        }
-        .spin-btn:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-        }
+    .is-revealed svg {
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14));
+      animation: popReveal 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
 
-        /* Filter Chip transition */
-        .chip-active {
-            background-color: #3E2723 !important;
-            color: #FAF5EE !important;
-            border-color: #3E2723 !important;
-            transform: scale(1.03);
-        }
+    @keyframes popReveal {
+      0% { transform: scale(0.82) rotate(-4deg); }
+      60% { transform: scale(1.08) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
 
-        /* Toast notification */
-        @keyframes slideUp {
-            from { transform: translate(-50%, 100%); opacity: 0; }
-            to { transform: translate(-50%, 0); opacity: 1; }
-        }
-        .toast-show {
-            animation: slideUp 0.3s ease forwards;
-        }
-    </style>
+    /* Falling snowflakes */
+    .snowflakes-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.8);
+      user-select: none;
+      animation-name: fall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.85; }
+      100% {
+        transform: translateY(115vh) translateX(30px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Playful floating question marks inside the modal */
+    .q-mark {
+      position: absolute;
+      font-weight: 900;
+      color: var(--christmas-red);
+      user-select: none;
+      pointer-events: none;
+      animation: floatQ 2.8s ease-in-out infinite;
+    }
+
+    @keyframes floatQ {
+      0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-8px) rotate(calc(var(--rot, 0deg) + 8deg)); }
+    }
+
+    /* Subtle festive string lights at top */
+    .light-bulb {
+      width: 12px;
+      height: 16px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: twinkle 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.55; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.08); box-shadow: 0 0 12px currentColor; }
+    }
+
+    /* Confetti canvas inside modal */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
 </head>
-<body class="min-h-screen font-sans antialiased selection:bg-caramel selection:text-white pb-16">
+<body class="relative flex flex-col items-center justify-center p-3 sm:p-6">
+
+  <!-- Background Snowflakes Layer -->
+  <div id="snowflakes-layer" class="snowflakes-layer" aria-hidden="true"></div>
+
+  <!-- Confetti Burst Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Container -->
+  <main class="relative z-10 w-full max-w-5xl living-room-panel rounded-3xl p-4 sm:p-8">
+
+    <!-- Decorative String Lights -->
+    <div class="hidden sm:flex justify-around items-start -mt-6 mb-3 px-6" aria-hidden="true">
+      <span class="light-bulb bg-amber-300 text-amber-300" style="animation-delay: 0s;"></span>
+      <span class="light-bulb bg-red-500 text-red-500" style="animation-delay: 0.3s;"></span>
+      <span class="light-bulb bg-emerald-400 text-emerald-400" style="animation-delay: 0.6s;"></span>
+      <span class="light-bulb bg-amber-300 text-amber-300" style="animation-delay: 0.9s;"></span>
+      <span class="light-bulb bg-red-500 text-red-500" style="animation-delay: 1.2s;"></span>
+      <span class="light-bulb bg-emerald-400 text-emerald-400" style="animation-delay: 1.5s;"></span>
+      <span class="light-bulb bg-amber-300 text-amber-300" style="animation-delay: 0.4s;"></span>
+      <span class="light-bulb bg-red-500 text-red-500" style="animation-delay: 0.8s;"></span>
+    </div>
 
     <!-- Header -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-milk sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-caramel to-caramel-dark flex items-center justify-center text-white text-xl shadow-sm">
-                    🧋
-                </div>
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight text-boba leading-none">
-                        今天喝什麼？
-                    </h1>
-                    <p class="text-[11px] sm:text-xs text-caramel-dark font-medium mt-0.5">
-                        台灣手搖飲選擇困難救星
-                    </p>
-                </div>
-            </div>
-            <button onclick="openModal('manageModal')" class="flex items-center gap-1.5 bg-milk hover:bg-caramel hover:text-white text-boba text-sm font-bold px-3.5 py-2 rounded-full transition-all duration-200 shadow-sm">
-                <i data-lucide="list-plus" class="w-4 h-4"></i>
-                <span class="hidden sm:inline">管理飲料清單</span>
-                <span class="sm:hidden">清單</span>
-                <span id="headerCount" class="bg-white/80 text-boba text-xs px-1.5 py-0.5 rounded-full ml-0.5 font-extrabold">0</span>
-            </button>
+    <header class="text-center mb-6 sm:mb-8">
+      <h1 class="text-3xl sm:text-5xl font-black tracking-wide text-[#C41E3A] drop-shadow-sm mb-2">
+        🎄 聖誕猜剪影遊戲 🎁
+      </h1>
+      <p class="text-base sm:text-lg font-medium text-[#1E5631]">
+        點擊圓形剪影，猜猜看是什麼聖誕元素！
+      </p>
+
+      <!-- Controls Bar -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <!-- Progress Indicator -->
+        <div class="flex items-center gap-2 bg-white border-2 border-[#D4AF37] text-[#8B1E1E] px-4 py-2 rounded-full font-bold shadow-sm">
+          <span>進度：</span>
+          <span id="progress-text" class="text-[#1E5631]">已揭曉 0 / 8</span>
         </div>
+
+        <!-- Sound Toggle -->
+        <button id="sound-toggle-btn" type="button"
+          class="flex items-center gap-2 bg-white hover:bg-amber-50 border-2 border-[#1E5631] text-[#1E5631] px-4 py-2 rounded-full font-bold shadow-sm transition active:scale-95">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">音效：開啟</span>
+        </button>
+
+        <!-- Reset All Button -->
+        <button id="reset-btn" type="button"
+          class="flex items-center gap-2 bg-[#C41E3A] hover:bg-[#A01830] text-white px-4 py-2 rounded-full font-bold shadow-sm transition active:scale-95">
+          <span>↺</span>
+          <span>全部重置</span>
+        </button>
+      </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 pt-6 sm:pt-8 space-y-6">
+    <!-- 2x4 Grid of Circular Cards -->
+    <section id="cards-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-7 px-1 sm:px-4 pb-2">
+      <!-- Cards injected dynamically by JS -->
+    </section>
 
-        <!-- Filter Card -->
-        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-milk/80 space-y-4">
-            <!-- Categories -->
-            <div>
-                <div class="flex items-center justify-between mb-2.5">
-                    <span class="text-xs font-bold uppercase tracking-wider text-boba/60 flex items-center gap-1">
-                        <i data-lucide="cup-soda" class="w-3.5 h-3.5"></i> 飲料類別
-                    </span>
-                    <span id="filteredCountText" class="text-xs font-bold text-caramel">共 0 種選擇</span>
-                </div>
-                <div id="categoryChips" class="flex flex-wrap gap-2">
-                    <!-- Injected by JS -->
-                </div>
-            </div>
-
-            <!-- Caffeine & Randomizer Options -->
-            <div class="pt-3 border-t border-milk flex flex-wrap items-center justify-between gap-4">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-bold text-boba/60 flex items-center gap-1 mr-1">
-                        <i data-lucide="zap-off" class="w-3.5 h-3.5"></i> 咖啡因：
-                    </span>
-                    <button onclick="setCaffeineFilter('all')" id="caf-all" class="chip-active px-3 py-1.5 rounded-full text-xs font-bold border border-milk bg-cream text-boba transition-all">
-                        不限
-                    </button>
-                    <button onclick="setCaffeineFilter('none')" id="caf-none" class="px-3 py-1.5 rounded-full text-xs font-bold border border-milk bg-cream text-boba hover:bg-milk transition-all">
-                        🌿 無咖啡因
-                    </button>
-                </div>
-
-                <label class="flex items-center gap-2 cursor-pointer select-none bg-cream px-3 py-1.5 rounded-full border border-milk">
-                    <input type="checkbox" id="randomIceSugarToggle" checked class="w-4 h-4 accent-caramel rounded cursor-pointer">
-                    <span class="text-xs font-bold text-boba">一併隨機推薦甜度＆冰塊</span>
-                </label>
-            </div>
-        </section>
-
-        <!-- Main Grid: Wheel + Result & History -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-            <!-- Left Column: Spinning Wheel -->
-            <section class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-milk/80 flex flex-col items-center relative overflow-hidden">
-                <!-- Decorative background blobs -->
-                <div class="absolute -top-12 -left-12 w-32 h-32 bg-cream rounded-full opacity-70 pointer-events-none"></div>
-                <div class="absolute -bottom-12 -right-12 w-40 h-40 bg-milk/50 rounded-full opacity-70 pointer-events-none"></div>
-
-                <!-- Wheel Container -->
-                <div class="relative w-full max-w-[360px] aspect-square flex items-center justify-center my-2 z-10">
-                    <!-- Pointer Arrow -->
-                    <div id="wheelPointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md pointer-events-none">
-                        <svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M18 40L3 10C1.5 7 3.5 2 8 2H28C32.5 2 34.5 7 33 10L18 40Z" fill="#3E2723" stroke="#FAF5EE" stroke-width="3"/>
-                            <circle cx="18" cy="11" r="4" fill="#FAF5EE"/>
-                        </svg>
-                    </div>
-
-                    <!-- Canvas Wheel -->
-                    <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
-
-                    <!-- Center Hub Button -->
-                    <button onclick="spinWheel()" id="centerSpinBtn" aria-label="旋轉轉盤" class="absolute w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-caramel shadow-lg flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition-transform z-10">
-                        <span class="text-xl sm:text-2xl leading-none">🧋</span>
-                        <span class="text-[10px] font-black text-caramel-dark mt-0.5 tracking-wider">GO!</span>
-                    </button>
-                </div>
-
-                <!-- Big CTA Button -->
-                <div class="w-full max-w-xs mt-5 z-10">
-                    <button onclick="spinWheel()" id="spinBtn" class="spin-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-caramel to-caramel-dark text-white font-black text-xl tracking-wider flex items-center justify-center gap-2">
-                        <i data-lucide="sparkles" class="w-6 h-6"></i>
-                        <span>幫我決定！</span>
-                    </button>
-                </div>
-
-                <!-- Empty State Warning -->
-                <p id="emptyFilterWarning" class="hidden text-xs font-bold text-berry mt-3 bg-berry/10 px-3 py-1.5 rounded-full">
-                    ⚠️ 目前篩選條件下沒有符合的飲料，請調整篩選或新增飲料！
-                </p>
-            </section>
-
-            <!-- Right Column: Result Card & History -->
-            <div class="lg:col-span-5 space-y-6">
-
-                <!-- Result Card -->
-                <section id="resultSection" class="bg-white rounded-3xl p-6 shadow-sm border border-milk/80 text-center relative overflow-hidden">
-                    <!-- Placeholder before first spin -->
-                    <div id="resultPlaceholder" class="py-8 space-y-3">
-                        <div class="text-5xl animate-bounce">🤔</div>
-                        <h2 class="text-lg font-black text-boba">還在猶豫要喝什麼嗎？</h2>
-                        <p class="text-sm text-boba/60">
-                            選好你想喝的類別，<br>點擊「幫我決定！」讓命運幫你點餐！
-                        </p>
-                    </div>
-
-                    <!-- Actual Result -->
-                    <div id="resultContent" class="hidden space-y-4">
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream border border-milk text-xs font-bold text-caramel-dark">
-                            🎉 今天就是它了！
-                        </div>
-
-                        <div>
-                            <div id="resEmoji" class="text-5xl mb-2">🧋</div>
-                            <h2 id="resDrinkName" class="text-3xl font-black text-boba tracking-tight">珍珠奶茶</h2>
-                            <div class="flex items-center justify-center gap-2 mt-2">
-                                <span id="resShopTag" class="px-3 py-1 rounded-full bg-boba text-white text-xs font-bold">50嵐</span>
-                                <span id="resCategoryTag" class="px-3 py-1 rounded-full bg-milk text-boba text-xs font-bold">奶茶/鮮奶</span>
-                            </div>
-                        </div>
-
-                        <!-- Sugar & Ice Badges -->
-                        <div id="resPrefsGrid" class="grid grid-cols-2 gap-3 pt-2">
-                            <div class="bg-cream rounded-2xl p-3 border border-milk">
-                                <div class="text-[11px] font-bold text-boba/50 uppercase">推薦甜度</div>
-                                <div id="resSugar" class="text-lg font-black text-caramel-dark mt-0.5">微糖</div>
-                            </div>
-                            <div class="bg-cream rounded-2xl p-3 border border-milk">
-                                <div class="text-[11px] font-bold text-boba/50 uppercase">推薦冰塊</div>
-                                <div id="resIce" class="text-lg font-black text-matcha mt-0.5">少冰</div>
-                            </div>
-                        </div>
-
-                        <!-- Action Buttons -->
-                        <div class="flex gap-2 pt-2">
-                            <button onclick="rerollIceSugar()" id="rerollPrefsBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-milk hover:bg-milk/80 text-boba text-xs font-bold transition flex items-center justify-center gap-1.5">
-                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 換個甜度冰塊
-                            </button>
-                            <button onclick="copyResult()" class="flex-1 py-2.5 px-3 rounded-xl bg-cream hover:bg-caramel hover:text-white border border-milk text-boba text-xs font-bold transition flex items-center justify-center gap-1.5">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製去揪團
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- History Log -->
-                <section class="bg-white rounded-3xl p-5 shadow-sm border border-milk/80">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm font-black text-boba flex items-center gap-1.5">
-                            <i data-lucide="history" class="w-4 h-4 text-caramel"></i> 最近抽中紀錄
-                        </h3>
-                        <button onclick="clearHistory()" id="clearHistoryBtn" class="text-[11px] font-bold text-boba/40 hover:text-berry transition hidden">
-                            清除紀錄
-                        </button>
-                    </div>
-                    <ul id="historyList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
-                        <li class="text-xs text-boba/40 text-center py-4">還沒有抽籤紀錄喔～</li>
-                    </ul>
-                </section>
-
-            </div>
-        </div>
-    </main>
-
-    <!-- Manage Drinks Modal -->
-    <div id="manageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-boba/40 backdrop-blur-sm">
-        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-milk flex flex-col max-h-[88vh] overflow-hidden animate-pop-in">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-milk flex items-center justify-between bg-cream/60">
-                <div>
-                    <h2 class="text-lg font-black text-boba">管理我的飲料清單</h2>
-                    <p class="text-xs text-boba/60">新增私房愛店，或暫時關閉不想喝的品項</p>
-                </div>
-                <button onclick="closeModal('manageModal')" class="p-2 rounded-full hover:bg-milk text-boba transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Add New Drink Form -->
-            <form onsubmit="addCustomDrink(event)" class="p-5 border-b border-milk bg-cream/30 space-y-3">
-                <div class="text-xs font-bold text-caramel-dark flex items-center gap-1">
-                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> 新增自訂飲料
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input type="text" id="newDrinkName" required placeholder="飲料名稱（例如：粉粿奶茶）" class="w-full px-3.5 py-2 rounded-xl border border-milk bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-caramel">
-                    <input type="text" id="newDrinkShop" placeholder="店家/品牌（例如：一沐日）" class="w-full px-3.5 py-2 rounded-xl border border-milk bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-caramel">
-                </div>
-                <div class="flex flex-wrap items-center gap-2.5 justify-between">
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <select id="newDrinkCategory" class="px-3 py-2 rounded-xl border border-milk bg-white text-xs font-bold text-boba focus:outline-none focus:ring-2 focus:ring-caramel">
-                            <option value="奶茶/鮮奶">奶茶/鮮奶</option>
-                            <option value="純茶">純茶</option>
-                            <option value="果茶">果茶</option>
-                            <option value="咖啡">咖啡</option>
-                            <option value="特調/其他">特調/其他</option>
-                        </select>
-                        <label class="flex items-center gap-1.5 text-xs font-bold text-boba bg-white px-3 py-2 rounded-xl border border-milk cursor-pointer">
-                            <input type="checkbox" id="newDrinkCaffeineFree" class="accent-matcha w-3.5 h-3.5">
-                            <span>無咖啡因</span>
-                        </label>
-                    </div>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-caramel hover:bg-caramel-dark text-white text-xs font-black transition shadow-sm">
-                        + 加入清單
-                    </button>
-                </div>
-            </form>
-
-            <!-- Drink List Body -->
-            <div class="p-5 overflow-y-auto flex-1 space-y-2" id="manageListContainer">
-                <!-- Injected by JS -->
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="px-6 py-3 border-t border-milk bg-cream/60 flex items-center justify-between">
-                <button onclick="resetDefaultDrinks()" class="text-xs font-bold text-boba/50 hover:text-berry transition">
-                    重置回預設清單
-                </button>
-                <button onclick="closeModal('manageModal')" class="px-5 py-2 rounded-xl bg-boba text-white text-xs font-bold hover:bg-boba/90 transition">
-                    完成
-                </button>
-            </div>
-        </div>
+    <!-- Victory Banner (shown when all 8 revealed) -->
+    <div id="victory-banner" class="hidden mt-6 bg-gradient-to-r from-[#1E5631] via-[#276b3d] to-[#1E5631] text-white rounded-2xl p-4 sm:p-5 text-center shadow-lg border-2 border-[#D4AF37]">
+      <p class="text-xl sm:text-2xl font-black mb-1">🎉 恭喜全部答對揭曉！聖誕快樂！ 🎉</p>
+      <p class="text-sm sm:text-base text-amber-100">你可以點擊上方「全部重置」再玩一次，或點擊任一圖案重溫介紹。</p>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-boba text-white text-xs font-bold px-5 py-3 rounded-full shadow-xl hidden z-50 flex items-center gap-2">
-        <span id="toastMsg">已複製到剪貼簿！</span>
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-xs sm:text-sm text-[#8B1E1E]/75 font-medium">
+      適合課堂投影、家庭聚會與聖誕派對互動 ✦ 支援電腦與手機觸控
+    </footer>
+  </main>
+
+  <!-- Interactive Question Modal -->
+  <div id="question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="relative w-full max-w-xl bg-white rounded-3xl border-4 border-[#C41E3A] shadow-2xl overflow-hidden animate-[popReveal_0.3s_ease-out]">
+
+      <!-- Top Modal Bar -->
+      <div class="bg-[#C41E3A] text-white px-5 py-3 flex items-center justify-between">
+        <span id="modal-number" class="font-bold text-sm sm:text-base bg-white/20 px-3 py-1 rounded-full">第 1 題</span>
+        <button id="modal-close-btn" type="button" aria-label="關閉視窗"
+          class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-7 flex flex-col items-center text-center">
+
+        <!-- Title Prompt -->
+        <h2 id="modal-prompt" class="text-2xl sm:text-3xl font-black text-[#1E5631] mb-2">
+          這是什麼？
+        </h2>
+
+        <!-- Silhouette / Full-color Display Stage -->
+        <div class="relative w-full max-w-[260px] h-[220px] flex items-center justify-center my-2">
+          <!-- Playful Red Question Marks -->
+          <div id="question-marks" aria-hidden="true">
+            <span class="q-mark text-3xl sm:text-4xl top-2 left-2" style="--rot: -18deg; animation-delay: 0s;">?</span>
+            <span class="q-mark text-2xl sm:text-3xl top-4 right-3" style="--rot: 20deg; animation-delay: 0.4s;">?</span>
+            <span class="q-mark text-2xl sm:text-3xl bottom-6 left-0" style="--rot: -12deg; animation-delay: 0.8s;">?</span>
+            <span class="q-mark text-3xl sm:text-4xl bottom-4 right-1" style="--rot: 15deg; animation-delay: 1.2s;">?</span>
+            <span class="q-mark text-xl top-1/2 -left-4" style="--rot: -25deg; animation-delay: 0.6s;">?</span>
+            <span class="q-mark text-xl top-1/2 -right-4" style="--rot: 22deg; animation-delay: 1.0s;">?</span>
+          </div>
+
+          <!-- SVG Container -->
+          <div id="modal-svg-container" class="w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center is-silhouette">
+            <!-- SVG injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Hint Toggle & Clue Box -->
+        <div id="hint-section" class="w-full mb-4">
+          <button id="hint-toggle-btn" type="button"
+            class="text-sm font-bold text-[#8B1E1E] bg-amber-100 hover:bg-amber-200 border border-[#D4AF37] px-4 py-1.5 rounded-full transition">
+            💡 顯示提示
+          </button>
+          <p id="hint-text" class="hidden mt-2 text-sm sm:text-base font-medium text-[#5c3a21] bg-amber-50 border border-amber-200 rounded-xl px-4 py-2">
+            <!-- Hint text injected dynamically -->
+          </p>
+        </div>
+
+        <!-- Quiz Section (Before Reveal) -->
+        <div id="quiz-section" class="w-full">
+          <!-- 4 Multiple Choice Buttons -->
+          <div id="options-grid" class="grid grid-cols-2 gap-3 mb-4">
+            <!-- Option buttons injected dynamically -->
+          </div>
+
+          <!-- Wrong answer feedback -->
+          <p id="feedback-text" class="hidden text-sm sm:text-base font-bold text-[#C41E3A] mb-3"></p>
+
+          <!-- Host-led Reveal Answer Button -->
+          <button id="reveal-btn" type="button"
+            class="w-full sm:w-auto px-8 py-2.5 bg-[#1E5631] hover:bg-[#164225] text-white font-bold rounded-full shadow-md transition active:scale-95">
+            查看答案
+          </button>
+        </div>
+
+        <!-- Answer Section (After Reveal) -->
+        <div id="answer-section" class="hidden w-full flex-col items-center">
+          <!-- Red Rounded Pill Banner (Classic game card style) -->
+          <div id="answer-name"
+            class="inline-block bg-[#C41E3A] text-white text-2xl sm:text-3xl font-black px-8 py-2 rounded-full shadow-md border-2 border-[#D4AF37] mb-3">
+            <!-- Item name -->
+          </div>
+          <p id="answer-fact" class="text-sm sm:text-base text-gray-700 leading-relaxed bg-[#FFF9F0] border border-[#D4AF37]/50 rounded-2xl px-4 py-3 mb-5 max-w-md">
+            <!-- Festive fact -->
+          </p>
+
+          <!-- Navigation Buttons -->
+          <div class="flex flex-wrap justify-center gap-3 w-full">
+            <button id="back-home-btn" type="button"
+              class="flex-1 sm:flex-none px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-full transition active:scale-95">
+              返回首頁
+            </button>
+            <button id="next-question-btn" type="button"
+              class="flex-1 sm:flex-none px-6 py-2.5 bg-[#1E5631] hover:bg-[#164225] text-white font-bold rounded-full shadow-md transition active:scale-95">
+              下一題 →
+            </button>
+          </div>
+        </div>
+
+      </div>
     </div>
+  </div>
 
-    <script>
-        // ==========================================
-        // 1. Default Data & Constants
-        // ==========================================
-        const CATEGORIES = ['全部', '奶茶/鮮奶', '純茶', '果茶', '咖啡', '特調/其他'];
-        const SUGAR_LEVELS = ['無糖', '一分糖', '微糖', '半糖', '少糖', '全糖'];
-        const ICE_LEVELS = ['溫熱', '去冰', '微冰', '少冰', '正常冰'];
+  <script>
+    // =========================================================
+    // 1. Game Data: 8 Christmas Items with Custom Crisp SVGs
+    // =========================================================
+    const CHRISTMAS_ITEMS = [
+      {
+        id: 1,
+        name: "雪人",
+        hint: "用冬天潔白的雪球堆起來，有胡蘿蔔紅鼻子和溫暖圍巾！",
+        fact: "雪人象徵純潔與冬日的歡樂。在世界各地，堆雪人是孩子們最喜愛的冬季傳統活動之一！",
+        svg: `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <!-- Arms -->
+            <path d="M58 102 L26 78 M36 86 L28 66 M44 92 L22 92" stroke="#6B4423" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <path d="M142 102 L174 78 M164 86 L172 66 M156 92 L178 92" stroke="#6B4423" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <!-- Body -->
+            <circle cx="100" cy="144" r="44" fill="#F0F8FF" stroke="#CBD5E1" stroke-width="3"/>
+            <circle cx="100" cy="96" r="32" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
+            <!-- Scarf -->
+            <path d="M72 72 Q100 84 128 72 L126 84 Q100 94 74 84 Z" fill="#C41E3A"/>
+            <path d="M116 78 L128 118 L114 122 L106 82 Z" fill="#C41E3A"/>
+            <line x1="112" y1="108" x2="124" y2="104" stroke="#FFD700" stroke-width="3"/>
+            <!-- Head -->
+            <circle cx="100" cy="56" r="24" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+            <!-- Hat -->
+            <rect x="70" y="34" width="60" height="8" rx="4" fill="#1E293B"/>
+            <rect x="82" y="10" width="36" height="26" rx="3" fill="#1E293B"/>
+            <rect x="82" y="27" width="36" height="7" fill="#C41E3A"/>
+            <!-- Face -->
+            <circle cx="91" cy="52" r="3" fill="#1E293B"/>
+            <circle cx="109" cy="52" r="3" fill="#1E293B"/>
+            <polygon points="100,56 122,61 100,64" fill="#F97316"/>
+            <path d="M90 67 Q100 73 110 67" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Buttons -->
+            <circle cx="100" cy="100" r="4" fill="#1E293B"/>
+            <circle cx="100" cy="114" r="4" fill="#1E293B"/>
+            <circle cx="100" cy="136" r="4.5" fill="#1E293B"/>
+            <circle cx="100" cy="154" r="4.5" fill="#1E293B"/>
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        name: "麋鹿雪橇",
+        hint: "平安夜裡，會在天空中飛翔、幫忙運送禮物的神秘交通工具！",
+        fact: "傳說聖誕老人會駕著由九隻麋鹿（包括紅鼻子的魯道夫）拉的雪橇，在平安夜為乖孩子送禮物。",
+        svg: `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <!-- Reins -->
+            <path d="M72 104 Q102 108 134 94" stroke="#D4AF37" stroke-width="3" fill="none"/>
+            <!-- Sleigh Runner -->
+            <path d="M18 148 L78 148 Q98 148 96 128" stroke="#D4AF37" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <line x1="34" y1="130" x2="34" y2="148" stroke="#D4AF37" stroke-width="5"/>
+            <line x1="68" y1="130" x2="68" y2="148" stroke="#D4AF37" stroke-width="5"/>
+            <!-- Sleigh Body -->
+            <path d="M22 104 Q22 136 44 136 L78 136 Q90 136 86 112 L74 112 Q70 122 54 122 L38 122 Q34 112 34 104 Z" fill="#C41E3A"/>
+            <!-- Gift Sack -->
+            <circle cx="48" cy="108" r="14" fill="#1E5631"/>
+            <circle cx="38" cy="112" r="8" fill="#D4AF37"/>
+            <!-- Santa Silhouette in Sleigh -->
+            <circle cx="64" cy="94" r="10" fill="#FDE68A"/>
+            <path d="M54 90 Q64 74 74 90 Z" fill="#C41E3A"/>
+            <circle cx="76" cy="84" r="3.5" fill="#FFFFFF"/>
+            <!-- Reindeer -->
+            <ellipse cx="146" cy="114" rx="22" ry="12" fill="#8B5A2B"/>
+            <!-- Reindeer Legs -->
+            <path d="M130 122 L120 144 M138 124 L134 146 M158 122 L168 144 M162 120 L178 136" stroke="#8B5A2B" stroke-width="5" stroke-linecap="round"/>
+            <!-- Reindeer Neck & Head -->
+            <path d="M160 106 L174 84 L188 88 L172 108 Z" fill="#8B5A2B"/>
+            <ellipse cx="179" cy="86" rx="10" ry="7" fill="#8B5A2B"/>
+            <!-- Red Nose -->
+            <circle cx="190" cy="86" r="4" fill="#EF4444"/>
+            <!-- Antlers -->
+            <path d="M174 79 L168 62 M171 71 L160 66 M178 79 L184 64 M181 71 L190 66" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Sparkles -->
+            <circle cx="105" cy="74" r="3" fill="#FFD700"/>
+            <circle cx="122" cy="64" r="2.5" fill="#FFD700"/>
+            <circle cx="94" cy="60" r="2" fill="#FFD700"/>
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        name: "聖誕襪",
+        hint: "掛在壁爐邊或床頭，裡面常常會裝滿糖果和小驚喜！",
+        fact: "相傳聖尼古拉曾把金幣從煙囪丟下，剛好掉進掛在壁爐旁烘乾的襪子裡，從此演變成掛聖誕襪的習俗。",
+        svg: `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <!-- Hanging loop -->
+            <path d="M84 36 C70 18 96 12 96 36" stroke="#D4AF37" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- Candy Cane peeking out -->
+            <path d="M116 70 L122 32 C124 18 144 20 142 36" stroke="#FFFFFF" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M116 70 L122 32 C124 18 144 20 142 36" stroke="#C41E3A" stroke-width="14" stroke-dasharray="10 10" fill="none" stroke-linecap="round"/>
+            <!-- Stocking Body -->
+            <path d="M74 60 L132 60 L132 132 C132 162 114 176 86 176 L58 176 C40 176 34 160 38 146 C42 132 58 128 74 128 Z" fill="#C41E3A"/>
+            <!-- Heel & Toe Patches -->
+            <path d="M132 132 C132 152 122 164 106 168 C108 150 116 138 132 132 Z" fill="#1E5631"/>
+            <path d="M58 176 C40 176 34 160 38 146 C42 136 52 130 62 130 C56 144 54 160 58 176 Z" fill="#1E5631"/>
+            <!-- Fluffy White Cuff -->
+            <rect x="64" y="46" width="78" height="28" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+            <!-- Gold Star Decoration -->
+            <polygon points="103,96 107,108 120,108 109,115 113,127 103,120 93,127 97,115 86,108 99,108" fill="#FFD700"/>
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        name: "聖誕花圈",
+        hint: "圓滾滾的綠色植物裝飾，常常掛在大門上迎接客人！",
+        fact: "聖誕花圈的圓形代表永恆與團圓，常綠的枝葉象徵生生不息，掛在門上代表歡迎平安與祝福。",
+        svg: `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <!-- Outer Wreath Base -->
+            <circle cx="100" cy="104" r="62" fill="none" stroke="#1E5631" stroke-width="34"/>
+            <circle cx="100" cy="104" r="62" fill="none" stroke="#2D7A47" stroke-width="24" stroke-dasharray="18 14" stroke-linecap="round"/>
+            <!-- Inner shadow ring -->
+            <circle cx="100" cy="104" r="46" fill="none" stroke="#143D22" stroke-width="3"/>
+            <!-- Berries -->
+            <circle cx="62" cy="70" r="6" fill="#C41E3A"/>
+            <circle cx="52" cy="78" r="5" fill="#EF4444"/>
+            <circle cx="144" cy="76" r="6" fill="#C41E3A"/>
+            <circle cx="152" cy="86" r="5" fill="#EF4444"/>
+            <circle cx="54" cy="134" r="6" fill="#C41E3A"/>
+            <circle cx="146" cy="136" r="6" fill="#C41E3A"/>
+            <circle cx="100" cy="166" r="6" fill="#C41E3A"/>
+            <!-- Gold Baubles -->
+            <circle cx="42" cy="106" r="7" fill="#FFD700"/>
+            <circle cx="158" cy="112" r="7" fill="#FFD700"/>
+            <circle cx="76" cy="158" r="6" fill="#FFD700"/>
+            <circle cx="124" cy="158" r="6" fill="#FFD700"/>
+            <!-- Top Red Bow -->
+            <path d="M100 46 L74 26 Q60 40 76 54 Z" fill="#C41E3A"/>
+            <path d="M100 46 L126 26 Q140 40 124 54 Z" fill="#C41E3A"/>
+            <path d="M92 50 L78 82 L94 74 Z" fill="#A01830"/>
+            <path d="M108 50 L122 82 L106 74 Z" fill="#A01830"/>
+            <circle cx="100" cy="46" r="9" fill="#EF4444"/>
+          </svg>
+        `
+      },
+      {
+        id: 5,
+        name: "拐杖糖",
+        hint: "紅白相間、彎彎像小拐杖的甜滋滋薄荷糖果！",
+        fact: "拐杖糖倒過來看像英文字母「J」，也可以像牧羊人的手杖，是聖誕節最經典的甜蜜代表。",
+        svg: `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <!-- Candy Cane Body -->
+            <path d="M114 176 L114 66 C114 36 68 36 68 66 L68 78" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+            <path d="M114 176 L114 66 C114 36 68 36 68 66 L68 78" fill="none" stroke="#E2E8F0" stroke-width="28" stroke-linecap="round" opacity="0.4"/>
+            <!-- Red Stripes -->
+            <path d="M114 176 L114 66 C114 36 68 36 68 66 L68 78" fill="none" stroke="#C41E3A" stroke-width="26" stroke-dasharray="16 18" stroke-linecap="butt"/>
+            <!-- Green Bow on Cane -->
+            <path d="M114 112 L84 96 Q74 110 88 122 Z" fill="#1E5631"/>
+            <path d="M114 112 L144 96 Q154 110 140 122 Z" fill="#1E5631"/>
+            <path d="M108 118 L94 152 L108 144 Z" fill="#143D22"/>
+            <path d="M120 118 L134 152 L120 144 Z" fill="#143D22"/>
+            <circle cx="114" cy="112" r="9" fill="#2D7A47"/>
+          </svg>
+        `
+      },
+      {
+        id: 6,
+        name: "槲寄生",
+        hint: "綁著紅緞帶的小綠枝，傳說站在它底下會帶來好運與祝福！",
+        fact: "槲寄生在歐美傳統中象徵和平與愛，聖誕節常將它掛在門楣上，祝福所有來到家裡的親友。",
+        svg: `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <!-- Stems -->
+            <path d="M100 48 Q84 96 62 146" stroke="#1E5631" stroke-width="5" fill="none"/>
+            <path d="M100 48 Q116 96 138 146" stroke="#1E5631" stroke-width="5" fill="none"/>
+            <path d="M100 48 L100 154" stroke="#1E5631" stroke-width="5" fill="none"/>
+            <!-- Leaves Left -->
+            <ellipse cx="72" cy="96" rx="14" ry="26" transform="rotate(-38 72 96)" fill="#2D7A47"/>
+            <ellipse cx="58" cy="134" rx="13" ry="24" transform="rotate(-28 58 134)" fill="#1E5631"/>
+            <ellipse cx="88" cy="144" rx="12" ry="22" transform="rotate(-12 88 144)" fill="#2D7A47"/>
+            <!-- Leaves Right -->
+            <ellipse cx="128" cy="96" rx="14" ry="26" transform="rotate(38 128 96)" fill="#2D7A47"/>
+            <ellipse cx="142" cy="134" rx="13" ry="24" transform="rotate(28 142 134)" fill="#1E5631"/>
+            <ellipse cx="112" cy="144" rx="12" ry="22" transform="rotate(12 112 144)" fill="#2D7A47"/>
+            <!-- Berries -->
+            <circle cx="94" cy="112" r="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+            <circle cx="108" cy="114" r="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+            <circle cx="101" cy="126" r="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+            <!-- Top Red Bow -->
+            <path d="M100 48 L70 28 Q56 44 74 58 Z" fill="#C41E3A"/>
+            <path d="M100 48 L130 28 Q144 44 126 58 Z" fill="#C41E3A"/>
+            <path d="M92 52 L80 86 L95 78 Z" fill="#A01830"/>
+            <path d="M108 52 L120 86 L105 78 Z" fill="#A01830"/>
+            <circle cx="100" cy="48" r="10" fill="#EF4444"/>
+          </svg>
+        `
+      },
+      {
+        id: 7,
+        name: "薑餅人",
+        hint: "用薑汁和蜂蜜烤出來的香脆人形餅乾，身上有白色糖霜！",
+        fact: "據說英國伊麗莎白一世最早讓人把薑餅做成賓客的模樣，後來逐漸變成聖誕節最受歡迎的點心。",
+        svg: `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <!-- Body / Limbs -->
+            <path d="M100 72
+                     C82 72 48 72 42 88
+                     C38 100 54 106 72 104
+                     L72 132
+                     L56 164
+                     C50 176 66 184 76 172
+                     L100 144
+                     L124 172
+                     C134 184 150 176 144 164
+                     L128 132
+                     L128 104
+                     C146 106 162 100 158 88
+                     C152 72 118 72 100 72 Z" fill="#B46934"/>
+            <!-- Head -->
+            <circle cx="100" cy="52" r="28" fill="#B46934"/>
+            <!-- Icing Zigzags -->
+            <path d="M52 84 L58 94 L64 84" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M136 84 L142 94 L148 84" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M62 154 L76 156" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M124 156 L138 154" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Face -->
+            <circle cx="90" cy="48" r="4" fill="#FFFFFF"/>
+            <circle cx="110" cy="48" r="4" fill="#FFFFFF"/>
+            <path d="M88 60 Q100 70 112 60" stroke="#C41E3A" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Buttons & Bowtie -->
+            <polygon points="88,78 100,84 88,90" fill="#1E5631"/>
+            <polygon points="112,78 100,84 112,90" fill="#1E5631"/>
+            <circle cx="100" cy="84" r="4" fill="#1E5631"/>
+            <circle cx="100" cy="108" r="5.5" fill="#C41E3A"/>
+            <circle cx="100" cy="126" r="5.5" fill="#1E5631"/>
+          </svg>
+        `
+      },
+      {
+        id: 8,
+        name: "聖誕禮物堆",
+        hint: "包裝得漂漂亮亮、綁上大蝴蝶結，放在聖誕樹下等大家來拆！",
+        fact: "互贈聖誕禮物的習俗源自東方三博士向聖嬰獻禮的故事，代表彼此分享愛、感謝與喜悅。",
+        svg: `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <!-- Back Gift (Green) -->
+            <rect x="44" y="106" width="82" height="68" rx="6" fill="#1E5631"/>
+            <rect x="78" y="106" width="14" height="68" fill="#D4AF37"/>
+            <rect x="38" y="96" width="94" height="16" rx="4" fill="#2D7A47"/>
+            <rect x="78" y="96" width="14" height="16" fill="#D4AF37"/>
+            <!-- Right Gift (Gold/Yellow) -->
+            <rect x="108" y="122" width="58" height="52" rx="5" fill="#D4AF37"/>
+            <rect x="131" y="122" width="12" height="52" fill="#C41E3A"/>
+            <rect x="103" y="114" width="68" height="14" rx="4" fill="#E5C158"/>
+            <rect x="131" y="114" width="12" height="14" fill="#C41E3A"/>
+            <!-- Top Gift (Red) -->
+            <rect x="64" y="54" width="64" height="44" rx="5" fill="#C41E3A"/>
+            <rect x="90" y="54" width="12" height="44" fill="#FFFFFF"/>
+            <rect x="59" y="46" width="74" height="14" rx="4" fill="#E02E4A"/>
+            <rect x="90" y="46" width="12" height="14" fill="#FFFFFF"/>
+            <!-- Ribbon Bow on Top Gift -->
+            <path d="M96 46 Q74 20 82 44 Z" fill="#FFD700"/>
+            <path d="M96 46 Q118 20 110 44 Z" fill="#FFD700"/>
+            <circle cx="96" cy="44" r="6" fill="#F59E0B"/>
+          </svg>
+        `
+      }
+    ];
 
-        const WHEEL_COLORS = [
-            '#E8B84A', // lemon
-            '#D96B6B', // berry
-            '#7A9A6B', // matcha
-            '#C87D4B', // caramel
-            '#8E7AB5', // taro
-            '#5B9AA9', // tea blue
-            '#E08E79', // peach
-            '#88B04B', // green tea
-        ];
+    // =========================================================
+    // 2. State Management
+    // =========================================================
+    let revealedIds = new Set();
+    let currentItemIndex = null;
+    let soundEnabled = true;
+    let audioCtx = null;
 
-        const CATEGORY_EMOJIS = {
-            '奶茶/鮮奶': '🧋',
-            '純茶': '🍵',
-            '果茶': '🍊',
-            '咖啡': '☕',
-            '特調/其他': '🥤'
-        };
+    // DOM Elements
+    const cardsGrid = document.getElementById('cards-grid');
+    const progressText = document.getElementById('progress-text');
+    const victoryBanner = document.getElementById('victory-banner');
+    const resetBtn = document.getElementById('reset-btn');
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const soundIcon = document.getElementById('sound-icon');
+    const soundLabel = document.getElementById('sound-label');
 
-        const DEFAULT_DRINKS = [
-            { id: 'd1', name: '珍珠奶茶', shop: '50嵐', category: '奶茶/鮮奶', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd2', name: '四季春青茶', shop: '50嵐', category: '純茶', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd3', name: '楊枝甘露', shop: '麻古茶坊', category: '果茶', caffeineFree: true, enabled: true, isCustom: false },
-            { id: 'd4', name: '熟成紅茶', shop: '可不可', category: '純茶', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd5', name: '紅茶拿鐵', shop: '迷客夏', category: '奶茶/鮮奶', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd6', name: '檸檬愛玉', shop: '清心福全', category: '果茶', caffeineFree: true, enabled: true, isCustom: false },
-            { id: 'd7', name: '翡翠檸檬', shop: '50嵐', category: '果茶', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd8', name: '粉粿桂花檸檬', shop: '一沐日', category: '果茶', caffeineFree: true, enabled: true, isCustom: false },
-            { id: 'd9', name: '柳橙綠茶', shop: '大苑子', category: '果茶', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd10', name: '拿鐵咖啡', shop: '路易莎', category: '咖啡', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd11', name: '冬瓜檸檬', shop: '鶴茶樓', category: '特調/其他', caffeineFree: true, enabled: true, isCustom: false },
-            { id: 'd12', name: '黑糖珍珠鮮奶', shop: '珍煮丹', category: '奶茶/鮮奶', caffeineFree: true, enabled: true, isCustom: false },
-            { id: 'd13', name: '輕烏龍', shop: '得正', category: '純茶', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd14', name: '芭樂檸檬', shop: '麻古茶坊', category: '果茶', caffeineFree: true, enabled: true, isCustom: false },
-            { id: 'd15', name: '焙烏龍奶茶', shop: '得正', category: '奶茶/鮮奶', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd16', name: '蕎麥茶', shop: '八曜和茶', category: '純茶', caffeineFree: true, enabled: true, isCustom: false },
-            { id: 'd17', name: '西西里檸檬咖啡', shop: '7-11', category: '咖啡', caffeineFree: false, enabled: true, isCustom: false },
-            { id: 'd18', name: '荔枝歐蕾', shop: '五桐號', category: '特調/其他', caffeineFree: true, enabled: true, isCustom: false }
-        ];
+    // Modal Elements
+    const modal = document.getElementById('question-modal');
+    const modalNumber = document.getElementById('modal-number');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalPrompt = document.getElementById('modal-prompt');
+    const questionMarks = document.getElementById('question-marks');
+    const modalSvgContainer = document.getElementById('modal-svg-container');
+    const hintSection = document.getElementById('hint-section');
+    const hintToggleBtn = document.getElementById('hint-toggle-btn');
+    const hintText = document.getElementById('hint-text');
+    const quizSection = document.getElementById('quiz-section');
+    const optionsGrid = document.getElementById('options-grid');
+    const feedbackText = document.getElementById('feedback-text');
+    const revealBtn = document.getElementById('reveal-btn');
+    const answerSection = document.getElementById('answer-section');
+    const answerName = document.getElementById('answer-name');
+    const answerFact = document.getElementById('answer-fact');
+    const backHomeBtn = document.getElementById('back-home-btn');
+    const nextQuestionBtn = document.getElementById('next-question-btn');
 
-        // ==========================================
-        // 2. Application State
-        // ==========================================
-        let drinks = JSON.parse(localStorage.getItem('boba_drinks')) || [...DEFAULT_DRINKS];
-        let history = JSON.parse(localStorage.getItem('boba_history')) || [];
-        let selectedCategory = '全部';
-        let caffeineFilter = 'all'; // 'all' | 'none'
-
-        // Wheel physics state
-        let currentAngle = 0;
-        let isSpinning = false;
-        let lastResult = null;
-
-        // ==========================================
-        // 3. Initialization
-        // ==========================================
-        function init() {
-            renderCategoryChips();
-            renderHistory();
-            updateCountsAndWheel();
-            lucide.createIcons();
-
-            window.addEventListener('resize', () => {
-                drawWheel();
-            });
+    // =========================================================
+    // 3. Web Audio API Sound Effects (No external files needed)
+    // =========================================================
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
         }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
 
-        function saveState() {
-            localStorage.setItem('boba_drinks', JSON.stringify(drinks));
-            localStorage.setItem('boba_history', JSON.stringify(history));
+    function playPop() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+      } catch (e) {}
+    }
+
+    function playWrong() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(180, audioCtx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.22);
+      } catch (e) {}
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const start = audioCtx.currentTime + i * 0.09;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.16, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.46);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 4. Falling Snowflakes & Confetti Burst
+    // =========================================================
+    function createSnowflakes() {
+      const layer = document.getElementById('snowflakes-layer');
+      const glyphs = ['❄', '❅', '❆', '•'];
+      for (let i = 0; i < 28; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+        flake.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.fontSize = `${10 + Math.random() * 16}px`;
+        flake.style.animationDuration = `${8 + Math.random() * 10}s`;
+        flake.style.animationDelay = `${Math.random() * 10}s`;
+        layer.appendChild(flake);
+      }
+    }
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti() {
+      resizeConfettiCanvas();
+      const colors = ['#C41E3A', '#1E5631', '#FFD700', '#FFFFFF', '#F59E0B', '#EF4444'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < 70; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 9;
+        confettiParticles.push({
+          x: cx,
+          y: cy - 30,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          alpha: 1
+        });
+      }
+      if (!confettiAnimId) {
+        updateConfetti();
+      }
+    }
+
+    function updateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter(p => p.alpha > 0.02);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25; // gravity
+        p.vx *= 0.985;
+        p.rotation += p.vRot;
+        p.alpha -= 0.015;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rotation * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(updateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    // =========================================================
+    // 5. Render Main Grid
+    // =========================================================
+    function renderGrid() {
+      cardsGrid.innerHTML = '';
+      CHRISTMAS_ITEMS.forEach((item, index) => {
+        const isRevealed = revealedIds.has(item.id);
+        const wrapper = document.createElement('button');
+        wrapper.type = 'button';
+        wrapper.className = 'shadow-card flex flex-col items-center focus:outline-none group';
+        wrapper.addEventListener('click', () => {
+          playPop();
+          openModal(index);
+        });
+
+        wrapper.innerHTML = `
+          <div class="relative w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-full bg-white border-4 ${isRevealed ? 'border-[#1E5631]' : 'border-[#C41E3A]'} shadow-md flex items-center justify-center p-4 sm:p-5 overflow-hidden transition-colors duration-300">
+            <div class="w-full h-full flex items-center justify-center ${isRevealed ? 'is-revealed' : 'is-silhouette'}">
+              ${item.svg}
+            </div>
+            ${isRevealed ? `
+              <span class="absolute top-1.5 right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1E5631] text-white flex items-center justify-center text-sm sm:text-base font-black shadow-md border-2 border-white" aria-label="已揭曉">✓</span>
+            ` : `
+              <span class="absolute bottom-1 right-1/2 translate-x-1/2 text-[11px] font-bold text-white bg-[#C41E3A]/90 px-2 py-0.5 rounded-full opacity-90 group-hover:opacity-100">?</span>
+            `}
+          </div>
+          <span class="mt-2.5 text-sm sm:text-base font-bold px-3 py-0.5 rounded-full ${isRevealed ? 'bg-[#1E5631] text-white shadow-sm' : 'text-[#8B1E1E]/80'}">
+            ${isRevealed ? item.name : `題目 ${index + 1}`}
+          </span>
+        `;
+        cardsGrid.appendChild(wrapper);
+      });
+
+      progressText.textContent = `已揭曉 ${revealedIds.size} / ${CHRISTMAS_ITEMS.length}`;
+      if (revealedIds.size === CHRISTMAS_ITEMS.length) {
+        victoryBanner.classList.remove('hidden');
+      } else {
+        victoryBanner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 6. Modal & Quiz Logic
+    // =========================================================
+    function buildOptions(correctItem) {
+      const others = CHRISTMAS_ITEMS.filter(item => item.id !== correctItem.id);
+      // Shuffle others
+      for (let i = others.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [others[i], others[j]] = [others[j], others[i]];
+      }
+      const choices = [correctItem, ...others.slice(0, 3)];
+      // Shuffle choices
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+      return choices;
+    }
+
+    function openModal(index) {
+      currentItemIndex = index;
+      const item = CHRISTMAS_ITEMS[index];
+      const alreadyRevealed = revealedIds.has(item.id);
+
+      modalNumber.textContent = `第 ${index + 1} 題`;
+      modalSvgContainer.innerHTML = item.svg;
+      hintText.textContent = item.hint;
+      hintText.classList.add('hidden');
+      hintToggleBtn.textContent = '💡 顯示提示';
+      feedbackText.classList.add('hidden');
+      feedbackText.textContent = '';
+
+      if (alreadyRevealed) {
+        showAnswerState(item, false);
+      } else {
+        modalPrompt.textContent = '這是什麼？';
+        questionMarks.classList.remove('hidden');
+        modalSvgContainer.className = 'w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center is-silhouette';
+        hintSection.classList.remove('hidden');
+        quizSection.classList.remove('hidden');
+        answerSection.classList.add('hidden');
+
+        // Render 4 choices
+        optionsGrid.innerHTML = '';
+        const choices = buildOptions(item);
+        choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bg-[#FFF9F0] hover:bg-amber-100 border-2 border-[#D4AF37] text-[#5c3a21] font-bold py-2.5 px-3 rounded-2xl text-base sm:text-lg shadow-sm transition active:scale-95';
+          btn.textContent = choice.name;
+          btn.addEventListener('click', () => handleChoice(choice, item, btn));
+          optionsGrid.appendChild(btn);
+        });
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function handleChoice(choice, correctItem, btn) {
+      if (choice.id === correctItem.id) {
+        showAnswerState(correctItem, true);
+      } else {
+        playWrong();
+        btn.classList.remove('bg-[#FFF9F0]', 'border-[#D4AF37]', 'hover:bg-amber-100');
+        btn.classList.add('bg-red-100', 'border-red-400', 'text-red-700', 'opacity-70');
+        btn.disabled = true;
+        feedbackText.textContent = `再試試看喔！不是「${choice.name}」。`;
+        feedbackText.classList.remove('hidden');
+      }
+    }
+
+    function showAnswerState(item, celebrate) {
+      revealedIds.add(item.id);
+      modalPrompt.textContent = celebrate ? '答對啦！答案是：' : '答案揭曉：';
+      questionMarks.classList.add('hidden');
+      modalSvgContainer.className = 'w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center is-revealed';
+      hintSection.classList.add('hidden');
+      quizSection.classList.add('hidden');
+
+      answerName.textContent = item.name;
+      answerFact.textContent = item.fact;
+      answerSection.classList.remove('hidden');
+      answerSection.classList.add('flex');
+
+      // Update next button text
+      const nextIndex = (currentItemIndex + 1) % CHRISTMAS_ITEMS.length;
+      if (revealedIds.size === CHRISTMAS_ITEMS.length) {
+        nextQuestionBtn.textContent = '查看成果 🎉';
+      } else {
+        nextQuestionBtn.textContent = '下一題 →';
+      }
+
+      renderGrid();
+
+      if (celebrate) {
+        playChime();
+        launchConfetti();
+      }
+    }
+
+    function closeModal() {
+      playPop();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================
+    // 7. Event Listeners
+    // =========================================================
+    modalCloseBtn.addEventListener('click', closeModal);
+    backHomeBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    hintToggleBtn.addEventListener('click', () => {
+      playPop();
+      const isHidden = hintText.classList.contains('hidden');
+      if (isHidden) {
+        hintText.classList.remove('hidden');
+        hintToggleBtn.textContent = '🙈 隱藏提示';
+      } else {
+        hintText.classList.add('hidden');
+        hintToggleBtn.textContent = '💡 顯示提示';
+      }
+    });
+
+    revealBtn.addEventListener('click', () => {
+      if (currentItemIndex !== null) {
+        showAnswerState(CHRISTMAS_ITEMS[currentItemIndex], true);
+      }
+    });
+
+    nextQuestionBtn.addEventListener('click', () => {
+      playPop();
+      if (revealedIds.size === CHRISTMAS_ITEMS.length) {
+        closeModal();
+        return;
+      }
+      // Find next unrevealed item
+      for (let offset = 1; offset <= CHRISTMAS_ITEMS.length; offset++) {
+        const nextIdx = (currentItemIndex + offset) % CHRISTMAS_ITEMS.length;
+        if (!revealedIds.has(CHRISTMAS_ITEMS[nextIdx].id)) {
+          openModal(nextIdx);
+          return;
         }
+      }
+      closeModal();
+    });
 
-        function getFilteredDrinks() {
-            return drinks.filter(d => {
-                if (!d.enabled) return false;
-                if (selectedCategory !== '全部' && d.category !== selectedCategory) return false;
-                if (caffeineFilter === 'none' && !d.caffeineFree) return false;
-                return true;
-            });
-        }
+    resetBtn.addEventListener('click', () => {
+      playPop();
+      revealedIds.clear();
+      renderGrid();
+    });
 
-        // ==========================================
-        // 4. Filter UI
-        // ==========================================
-        function renderCategoryChips() {
-            const container = document.getElementById('categoryChips');
-            container.innerHTML = CATEGORIES.map(cat => {
-                const isActive = selectedCategory === cat;
-                const emoji = CATEGORY_EMOJIS[cat] || '✨';
-                return `
-                    <button onclick="setCategory('${cat}')" class="${isActive ? 'chip-active' : 'bg-cream hover:bg-milk text-boba border-milk'} px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all duration-150">
-                        ${emoji} ${cat}
-                    </button>
-                `;
-            }).join('');
-        }
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      soundLabel.textContent = soundEnabled ? '音效：開啟' : '音效：關閉';
+      if (soundEnabled) playPop();
+    });
 
-        function setCategory(cat) {
-            if (isSpinning) return;
-            selectedCategory = cat;
-            renderCategoryChips();
-            updateCountsAndWheel();
-        }
+    window.addEventListener('resize', resizeConfettiCanvas);
 
-        function setCaffeineFilter(mode) {
-            if (isSpinning) return;
-            caffeineFilter = mode;
-            document.getElementById('caf-all').classList.toggle('chip-active', mode === 'all');
-            document.getElementById('caf-none').classList.toggle('chip-active', mode === 'none');
-            updateCountsAndWheel();
-        }
-
-        function updateCountsAndWheel() {
-            const enabledTotal = drinks.filter(d => d.enabled).length;
-            const filtered = getFilteredDrinks();
-
-            document.getElementById('headerCount').textContent = enabledTotal;
-            document.getElementById('filteredCountText').textContent = `符合條件：${filtered.length} 種`;
-
-            const spinBtn = document.getElementById('spinBtn');
-            const centerBtn = document.getElementById('centerSpinBtn');
-            const warning = document.getElementById('emptyFilterWarning');
-
-            if (filtered.length === 0) {
-                spinBtn.disabled = true;
-                centerBtn.disabled = true;
-                warning.classList.remove('hidden');
-            } else {
-                spinBtn.disabled = false;
-                centerBtn.disabled = false;
-                warning.classList.add('hidden');
-            }
-
-            drawWheel();
-        }
-
-        // ==========================================
-        // 5. Wheel Rendering & Spinning
-        // ==========================================
-        function drawWheel() {
-            const canvas = document.getElementById('wheelCanvas');
-            const ctx = canvas.getContext('2d');
-            const parent = canvas.parentElement;
-            const size = parent.clientWidth;
-
-            // High DPI support
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-            canvas.style.width = size + 'px';
-            canvas.style.height = size + 'px';
-            ctx.scale(dpr, dpr);
-
-            const centerX = size / 2;
-            const centerY = size / 2;
-            const radius = size / 2 - 4;
-
-            ctx.clearRect(0, 0, size, size);
-
-            const items = getFilteredDrinks();
-            if (items.length === 0) {
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-                ctx.fillStyle = '#F2E7D8';
-                ctx.fill();
-                ctx.fillStyle = '#A65D2E';
-                ctx.font = 'bold 16px "Noto Sans TC"';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('無符合的飲料', centerX, centerY);
-                return;
-            }
-
-            const sliceAngle = (2 * Math.PI) / items.length;
-
-            items.forEach((item, i) => {
-                const startAngle = currentAngle + i * sliceAngle;
-                const endAngle = startAngle + sliceAngle;
-
-                // Slice background
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-                ctx.closePath();
-                ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-                ctx.fill();
-
-                // Slice border
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#FAF5EE';
-                ctx.stroke();
-
-                // Text
-                ctx.save();
-                ctx.translate(centerX, centerY);
-                ctx.rotate(startAngle + sliceAngle / 2);
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = '#FFFFFF';
-
-                // Dynamic font size based on item count
-                const fontSize = items.length > 16 ? 11 : items.length > 10 ? 13 : 15;
-                ctx.font = `bold ${fontSize}px "Noto Sans TC", sans-serif`;
-                ctx.shadowColor = 'rgba(0,0,0,0.25)';
-                ctx.shadowBlur = 3;
-
-                // Truncate long names
-                let label = item.name;
-                if (label.length > 7) label = label.slice(0, 6) + '…';
-
-                ctx.fillText(label, radius - 18, 0);
-                ctx.restore();
-            });
-        }
-
-        function spinWheel() {
-            const items = getFilteredDrinks();
-            if (isSpinning || items.length === 0) return;
-
-            isSpinning = true;
-            const spinBtn = document.getElementById('spinBtn');
-            const pointer = document.getElementById('wheelPointer');
-            spinBtn.disabled = true;
-            spinBtn.innerHTML = `<i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i> <span>命運旋轉中…</span>`;
-            lucide.createIcons();
-            pointer.classList.add('pointer-tick');
-
-            // Random extra rotation (5 to 8 full spins + random offset)
-            const spinDuration = 4000;
-            const extraSpins = (5 + Math.random() * 3) * 2 * Math.PI;
-            const startAngle = currentAngle;
-            const targetAngle = startAngle + extraSpins;
-            const startTime = performance.now();
-
-            function easeOutCubic(t) {
-                return 1 - Math.pow(1 - t, 3);
-            }
-
-            function animate(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(elapsed / spinDuration, 1);
-                const eased = easeOutCubic(progress);
-
-                currentAngle = startAngle + (targetAngle - startAngle) * eased;
-                drawWheel();
-
-                if (progress < 1) {
-                    requestAnimationFrame(animate);
-                } else {
-                    isSpinning = false;
-                    pointer.classList.remove('pointer-tick');
-                    spinBtn.disabled = false;
-                    spinBtn.innerHTML = `<i data-lucide="sparkles" class="w-6 h-6"></i> <span>再抽一次！</span>`;
-                    lucide.createIcons();
-
-                    // Calculate winning slice at pointer (-PI/2 = top center)
-                    const sliceAngle = (2 * Math.PI) / items.length;
-                    const normalizedAngle = (currentAngle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-                    const pointerAngle = (3 * Math.PI / 2 - normalizedAngle + 2 * Math.PI) % (2 * Math.PI);
-                    const winningIndex = Math.floor(pointerAngle / sliceAngle) % items.length;
-
-                    showResult(items[winningIndex]);
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        // ==========================================
-        // 6. Result & Celebration
-        // ==========================================
-        function showResult(drink) {
-            const useRandomPrefs = document.getElementById('randomIceSugarToggle').checked;
-            const sugar = useRandomPrefs ? SUGAR_LEVELS[Math.floor(Math.random() * SUGAR_LEVELS.length)] : '依個人喜好';
-            const ice = useRandomPrefs ? ICE_LEVELS[Math.floor(Math.random() * ICE_LEVELS.length)] : '依個人喜好';
-
-            lastResult = { ...drink, sugar, ice, time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) };
-
-            document.getElementById('resultPlaceholder').classList.add('hidden');
-            const content = document.getElementById('resultContent');
-            content.classList.remove('hidden');
-            content.classList.remove('animate-pop-in');
-            void content.offsetWidth; // force reflow
-            content.classList.add('animate-pop-in');
-
-            document.getElementById('resEmoji').textContent = CATEGORY_EMOJIS[drink.category] || '🧋';
-            document.getElementById('resDrinkName').textContent = drink.name;
-            document.getElementById('resShopTag').textContent = drink.shop || '推薦店家';
-            document.getElementById('resCategoryTag').textContent = drink.category;
-            document.getElementById('resSugar').textContent = sugar;
-            document.getElementById('resIce').textContent = ice;
-
-            // Add to history (keep last 10)
-            history.unshift(lastResult);
-            if (history.length > 10) history.pop();
-            saveState();
-            renderHistory();
-
-            // Confetti burst!
-            confetti({
-                particleCount: 80,
-                spread: 70,
-                origin: { y: 0.6 },
-                colors: ['#C87D4B', '#E8B84A', '#7A9A6B', '#D96B6B', '#8E7AB5']
-            });
-        }
-
-        function rerollIceSugar() {
-            if (!lastResult) return;
-            const sugar = SUGAR_LEVELS[Math.floor(Math.random() * SUGAR_LEVELS.length)];
-            const ice = ICE_LEVELS[Math.floor(Math.random() * ICE_LEVELS.length)];
-            lastResult.sugar = sugar;
-            lastResult.ice = ice;
-            document.getElementById('resSugar').textContent = sugar;
-            document.getElementById('resIce').textContent = ice;
-            showToast(`已更換為：${sugar}・${ice}`);
-        }
-
-        function copyResult() {
-            if (!lastResult) return;
-            const text = `今天喝什麼？轉盤幫我決定：\n【${lastResult.shop}】${lastResult.name}（${lastResult.sugar} / ${lastResult.ice}）🧋`;
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('已複製！快去揪同事朋友一起訂飲料吧 🎉');
-            } catch (e) {
-                showToast('複製失敗，請手動複製');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // ==========================================
-        // 7. History Log
-        // ==========================================
-        function renderHistory() {
-            const list = document.getElementById('historyList');
-            const clearBtn = document.getElementById('clearHistoryBtn');
-
-            if (history.length === 0) {
-                clearBtn.classList.add('hidden');
-                list.innerHTML = `<li class="text-xs text-boba/40 text-center py-4">還沒有抽籤紀錄喔～</li>`;
-                return;
-            }
-
-            clearBtn.classList.remove('hidden');
-            list.innerHTML = history.map(item => `
-                <li class="flex items-center justify-between bg-cream/70 px-3.5 py-2.5 rounded-2xl border border-milk/60">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-lg shrink-0">${CATEGORY_EMOJIS[item.category] || '🧋'}</span>
-                        <div class="min-w-0">
-                            <div class="text-sm font-bold text-boba truncate">${item.name}</div>
-                            <div class="text-[11px] text-boba/60 truncate">
-                                ${item.shop || '推薦'}・${item.sugar}・${item.ice}
-                            </div>
-                        </div>
-                    </div>
-                    <span class="text-[10px] font-bold text-boba/40 shrink-0 ml-2">${item.time}</span>
-                </li>
-            `).join('');
-        }
-
-        function clearHistory() {
-            history = [];
-            saveState();
-            renderHistory();
-            showToast('已清除歷史紀錄');
-        }
-
-        // ==========================================
-        // 8. Custom Drink Management Modal
-        // ==========================================
-        function openModal(id) {
-            renderManageList();
-            const modal = document.getElementById(id);
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            updateCountsAndWheel();
-        }
-
-        function renderManageList() {
-            const container = document.getElementById('manageListContainer');
-            container.innerHTML = drinks.map(drink => `
-                <div class="flex items-center justify-between p-3 rounded-2xl border ${drink.enabled ? 'bg-white border-milk' : 'bg-cream/50 border-milk/40 opacity-60'} transition">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <input type="checkbox" ${drink.enabled ? 'checked' : ''} onchange="toggleDrink('${drink.id}')" class="w-4 h-4 accent-caramel cursor-pointer shrink-0">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-sm font-bold text-boba ${!drink.enabled ? 'line-through' : ''}">${drink.name}</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-milk text-boba">${drink.shop || '未指定'}</span>
-                                ${drink.caffeineFree ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-matcha/15 text-matcha">無咖啡因</span>' : ''}
-                                ${drink.isCustom ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-caramel/15 text-caramel-dark">自訂</span>' : ''}
-                            </div>
-                            <div class="text-[11px] text-boba/50 mt-0.5">${drink.category}</div>
-                        </div>
-                    </div>
-                    <button onclick="deleteDrink('${drink.id}')" title="刪除" class="p-2 text-boba/30 hover:text-berry transition shrink-0">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function addCustomDrink(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('newDrinkName');
-            const shopInput = document.getElementById('newDrinkShop');
-            const category = document.getElementById('newDrinkCategory').value;
-            const caffeineFree = document.getElementById('newDrinkCaffeineFree').checked;
-
-            const name = nameInput.value.trim();
-            if (!name) return;
-
-            const newDrink = {
-                id: 'c_' + Date.now(),
-                name,
-                shop: shopInput.value.trim() || '私房推薦',
-                category,
-                caffeineFree,
-                enabled: true,
-                isCustom: true
-            };
-
-            drinks.unshift(newDrink);
-            saveState();
-            renderManageList();
-            updateCountsAndWheel();
-
-            nameInput.value = '';
-            shopInput.value = '';
-            document.getElementById('newDrinkCaffeineFree').checked = false;
-            showToast(`已新增「${name}」到清單！`);
-        }
-
-        function toggleDrink(id) {
-            const target = drinks.find(d => d.id === id);
-            if (target) {
-                target.enabled = !target.enabled;
-                saveState();
-                renderManageList();
-                updateCountsAndWheel();
-            }
-        }
-
-        function deleteDrink(id) {
-            drinks = drinks.filter(d => d.id !== id);
-            saveState();
-            renderManageList();
-            updateCountsAndWheel();
-            showToast('已移除該品項');
-        }
-
-        function resetDefaultDrinks() {
-            drinks = JSON.parse(JSON.stringify(DEFAULT_DRINKS));
-            saveState();
-            renderManageList();
-            updateCountsAndWheel();
-            showToast('已重置回預設台灣手搖飲清單');
-        }
-
-        // ==========================================
-        // 9. Toast Helper
-        // ==========================================
-        let toastTimer;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMsg').textContent = msg;
-            toast.classList.remove('hidden', 'toast-show');
-            void toast.offsetWidth;
-            toast.classList.add('toast-show');
-
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2500);
-        }
-
-        // Start App
-        window.onload = init;
-    </script>
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      createSnowflakes();
+      renderGrid();
+      resizeConfettiCanvas();
+    });
+  </script>
 </body>
 </html>
