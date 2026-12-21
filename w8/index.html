@@ -2,976 +2,1232 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>聖誕猜剪影遊戲</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>聖誕接龍消消樂</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans TC for crisp Traditional Chinese typography -->
+  <!-- Google Fonts: Fredoka + Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --christmas-red: #C41E3A;
-      --christmas-dark-red: #8B1E1E;
-      --christmas-green: #1E5631;
-      --christmas-gold: #D4AF37;
-      --cream-bg: #FFF9F0;
+      --ice-deep: #0e4a7b;
+      --ice-mid: #16659e;
+      --ice-border: #8ad8f8;
+      --card-pink: #d81b7e;
+      --card-blue: #18579d;
+      --gold: #ffcf33;
+      --wood-light: #d7a86e;
+      --wood-dark: #8c5a2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     body {
-      font-family: 'Noto Sans TC', sans-serif;
-      background-color: var(--christmas-red);
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 80% 10%, rgba(30, 86, 49, 0.25) 0%, transparent 50%),
-        radial-gradient(circle at 50% 90%, rgba(139, 30, 30, 0.5) 0%, transparent 60%);
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #0b3458 0%, #0e4a7b 100%);
       min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
       overflow-x: hidden;
-      color: #2c1810;
     }
 
-    /* Cozy living room cream frame */
-    .living-room-panel {
-      background: linear-gradient(180deg, #FFFDF9 0%, #FFF6E8 100%);
-      box-shadow: 0 20px 50px rgba(72, 10, 18, 0.35), inset 0 0 0 4px rgba(212, 175, 55, 0.35);
-    }
-
-    /* Circular shadow card */
-    .shadow-card {
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .shadow-card:hover {
-      transform: translateY(-6px) scale(1.04);
-      box-shadow: 0 14px 28px rgba(139, 30, 30, 0.28);
-    }
-    .shadow-card:active {
-      transform: scale(0.97);
-    }
-
-    /* Silhouette filter: turns any SVG content into solid dark crimson/maroon #8B1E1E */
-    .is-silhouette svg {
-      filter: brightness(0) saturate(100%) invert(16%) sepia(72%) saturate(2620%) hue-rotate(344deg) brightness(86%) contrast(94%);
-      transition: filter 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .is-revealed svg {
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14));
-      animation: popReveal 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    @keyframes popReveal {
-      0% { transform: scale(0.82) rotate(-4deg); }
-      60% { transform: scale(1.08) rotate(2deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-
-    /* Falling snowflakes */
-    .snowflakes-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
+    /* Main Portrait Game Shell */
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #0d4b7a 0%, #0f568b 55%, #0c446e 100%);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.55);
       overflow: hidden;
-      z-index: 1;
     }
 
-    .snowflake {
-      position: absolute;
-      top: -10%;
-      color: rgba(255, 255, 255, 0.8);
-      user-select: none;
-      animation-name: fall;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
+    /* Subtle frosted ice cracks texture on board */
+    .ice-board-bg {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(140, 220, 255, 0.18), transparent 65%),
+        linear-gradient(180deg, rgba(8, 45, 76, 0.58) 0%, rgba(12, 58, 96, 0.68) 100%);
+      border: 2px solid rgba(138, 216, 248, 0.35);
+      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.32);
     }
 
-    @keyframes fall {
-      0% {
-        transform: translateY(0) translateX(0) rotate(0deg);
-        opacity: 0;
-      }
-      10% { opacity: 0.85; }
-      90% { opacity: 0.85; }
-      100% {
-        transform: translateY(115vh) translateX(30px) rotate(360deg);
-        opacity: 0;
-      }
+    /* Top Snow Header */
+    .snow-header {
+      background: linear-gradient(180deg, #3ea8df 0%, #7fd3f7 52%, #e6f7ff 100%);
+      position: relative;
+      overflow: hidden;
     }
 
-    /* Playful floating question marks inside the modal */
-    .q-mark {
-      position: absolute;
-      font-weight: 900;
-      color: var(--christmas-red);
-      user-select: none;
-      pointer-events: none;
-      animation: floatQ 2.8s ease-in-out infinite;
+    /* Frosted collection slots */
+    .ice-slot {
+      background: linear-gradient(180deg, rgba(13, 68, 108, 0.85) 0%, rgba(22, 92, 138, 0.9) 100%);
+      border: 2.5px solid #c9f0ff;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.4),
+        0 2px 5px rgba(10, 50, 80, 0.35);
+      clip-path: polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%);
     }
 
-    @keyframes floatQ {
-      0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
-      50% { transform: translateY(-8px) rotate(calc(var(--rot, 0deg) + 8deg)); }
-    }
-
-    /* Subtle festive string lights at top */
-    .light-bulb {
-      width: 12px;
-      height: 16px;
-      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-      animation: twinkle 1.8s ease-in-out infinite alternate;
+    /* Twinkling header lights */
+    .string-light {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      animation: twinkle 1.6s ease-in-out infinite alternate;
     }
     @keyframes twinkle {
-      0% { opacity: 0.55; transform: scale(0.95); }
-      100% { opacity: 1; transform: scale(1.08); box-shadow: 0 0 12px currentColor; }
+      0% { opacity: 0.5; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.25); box-shadow: 0 0 8px currentColor; }
     }
 
-    /* Confetti canvas inside modal */
-    #confetti-canvas {
-      position: fixed;
+    /* Falling Snow */
+    .snow-layer {
+      position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 60;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.8);
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(105vh) translateX(22px); opacity: 0; }
+    }
+
+    /* Playing Cards */
+    .sol-card {
+      position: absolute;
+      width: 56px;
+      height: 76px;
+      border-radius: 9px;
+      transition:
+        transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s ease,
+        opacity 0.22s ease;
+      cursor: pointer;
+    }
+    @media (min-width: 400px) {
+      .sol-card {
+        width: 62px;
+        height: 84px;
+      }
+    }
+
+    .card-face {
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f6fb 100%);
+      border: 2.5px solid #d4e8f7;
+      box-shadow: 0 4px 10px rgba(4, 24, 44, 0.45), inset 0 0 0 1px #ffffff;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-face.pink {
+      color: var(--card-pink);
+      border-color: #f3c4dc;
+    }
+    .card-face.blue {
+      color: var(--card-blue);
+      border-color: #bfd9f5;
+    }
+    .card-face.joker {
+      background: linear-gradient(180deg, #fffdf5 0%, #fef0c7 100%);
+      border: 2.5px solid #f6b93b;
+    }
+
+    .card-back {
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1b72b5 0%, #0d4b7a 100%);
+      border: 2.5px solid #8ad8f8;
+      box-shadow: 0 4px 8px rgba(4, 24, 44, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sol-card.blocked {
+      cursor: default;
+    }
+    .sol-card.blocked .card-face {
+      filter: brightness(0.86);
+    }
+
+    .sol-card.playable:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 8px 18px rgba(255, 215, 70, 0.45);
+    }
+    .sol-card.playable:active {
+      transform: scale(0.95);
+    }
+
+    .sol-card.hint-glow .card-face {
+      border-color: #ffcf33 !important;
+      box-shadow: 0 0 18px rgba(255, 207, 51, 0.95), 0 0 6px #ffffff;
+      animation: hintPulse 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes hintPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    /* Removing animation */
+    .sol-card.flying-out {
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(140px) scale(0.6) rotate(12deg) !important;
+      transition: all 0.28s ease-in;
+    }
+
+    /* Wooden bottom power-up buttons */
+    .wood-btn {
+      background: linear-gradient(180deg, #e0b379 0%, #b87f42 60%, #99642c 100%);
+      border: 2.5px solid #f4d39c;
+      border-bottom-width: 4px;
+      border-bottom-color: #6b4118;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, filter 0.14s ease;
+      position: relative;
+    }
+    .wood-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .wood-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.96);
+    }
+    .wood-btn:disabled {
+      filter: grayscale(0.7) brightness(0.75);
+      cursor: not-allowed;
+    }
+
+    .gold-menu-btn {
+      background: linear-gradient(180deg, #ffe566 0%, #f5b400 75%, #c98600 100%);
+      border: 2.5px solid #fff3b0;
+      border-bottom-width: 4px;
+      border-bottom-color: #9e6500;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease;
+    }
+    .gold-menu-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Floating score popup */
+    .score-pop {
+      position: absolute;
+      font-weight: 900;
+      color: #ffea5a;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      z-index: 40;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      30% { transform: translate(-50%, -18px) scale(1.2); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
+    }
+
+    /* Shake animation for invalid card tap */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .shake {
+      animation: shakeX 0.25s ease;
+    }
+
+    /* Static pile card styling */
+    .pile-card {
+      position: relative;
+      width: 64px;
+      height: 86px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .pile-card:active {
+      transform: scale(0.94);
     }
   </style>
 </head>
-<body class="relative flex flex-col items-center justify-center p-3 sm:p-6">
+<body>
+  <div class="game-shell">
+    <!-- Subtle Falling Snowflakes -->
+    <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
 
-  <!-- Background Snowflakes Layer -->
-  <div id="snowflakes-layer" class="snowflakes-layer" aria-hidden="true"></div>
+    <!-- ============ 1. WINTER WONDERLAND HEADER ============ -->
+    <header class="snow-header px-3 pt-2 pb-1 z-10 border-b-4 border-white shadow-md">
+      <!-- Twinkling string lights -->
+      <div class="flex justify-around items-center px-2 mb-1 opacity-90" aria-hidden="true">
+        <span class="string-light bg-yellow-300 text-yellow-300" style="animation-delay:0s"></span>
+        <span class="string-light bg-red-400 text-red-400" style="animation-delay:0.3s"></span>
+        <span class="string-light bg-emerald-300 text-emerald-300" style="animation-delay:0.6s"></span>
+        <span class="string-light bg-amber-300 text-amber-300" style="animation-delay:0.9s"></span>
+        <span class="string-light bg-pink-400 text-pink-400" style="animation-delay:1.2s"></span>
+        <span class="string-light bg-yellow-200 text-yellow-200" style="animation-delay:0.5s"></span>
+      </div>
 
-  <!-- Confetti Burst Canvas -->
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- Main Container -->
-  <main class="relative z-10 w-full max-w-5xl living-room-panel rounded-3xl p-4 sm:p-8">
-
-    <!-- Decorative String Lights -->
-    <div class="hidden sm:flex justify-around items-start -mt-6 mb-3 px-6" aria-hidden="true">
-      <span class="light-bulb bg-amber-300 text-amber-300" style="animation-delay: 0s;"></span>
-      <span class="light-bulb bg-red-500 text-red-500" style="animation-delay: 0.3s;"></span>
-      <span class="light-bulb bg-emerald-400 text-emerald-400" style="animation-delay: 0.6s;"></span>
-      <span class="light-bulb bg-amber-300 text-amber-300" style="animation-delay: 0.9s;"></span>
-      <span class="light-bulb bg-red-500 text-red-500" style="animation-delay: 1.2s;"></span>
-      <span class="light-bulb bg-emerald-400 text-emerald-400" style="animation-delay: 1.5s;"></span>
-      <span class="light-bulb bg-amber-300 text-amber-300" style="animation-delay: 0.4s;"></span>
-      <span class="light-bulb bg-red-500 text-red-500" style="animation-delay: 0.8s;"></span>
-    </div>
-
-    <!-- Header -->
-    <header class="text-center mb-6 sm:mb-8">
-      <h1 class="text-3xl sm:text-5xl font-black tracking-wide text-[#C41E3A] drop-shadow-sm mb-2">
-        🎄 聖誕猜剪影遊戲 🎁
-      </h1>
-      <p class="text-base sm:text-lg font-medium text-[#1E5631]">
-        點擊圓形剪影，猜猜看是什麼聖誕元素！
-      </p>
-
-      <!-- Controls Bar -->
-      <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
-        <!-- Progress Indicator -->
-        <div class="flex items-center gap-2 bg-white border-2 border-[#D4AF37] text-[#8B1E1E] px-4 py-2 rounded-full font-bold shadow-sm">
-          <span>進度：</span>
-          <span id="progress-text" class="text-[#1E5631]">已揭曉 0 / 8</span>
+      <!-- Top Row: 5 Collection Slots + Level Badge & Mute -->
+      <div class="flex items-start justify-between gap-1.5 relative z-10">
+        <!-- 5 Frosted Ice Collection Slots -->
+        <div id="collection-slots" class="flex items-center gap-1.5">
+          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-90">🎁</div>
+          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-60"></div>
+          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-60"></div>
+          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-60"></div>
+          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-60"></div>
         </div>
 
-        <!-- Sound Toggle -->
-        <button id="sound-toggle-btn" type="button"
-          class="flex items-center gap-2 bg-white hover:bg-amber-50 border-2 border-[#1E5631] text-[#1E5631] px-4 py-2 rounded-full font-bold shadow-sm transition active:scale-95">
-          <span id="sound-icon">🔊</span>
-          <span id="sound-label">音效：開啟</span>
-        </button>
+        <!-- Level Badge & Sound Toggle -->
+        <div class="flex flex-col items-end gap-1">
+          <div class="bg-white/90 border-2 border-sky-300 rounded-xl px-2.5 py-0.5 text-center shadow-sm">
+            <div class="text-[10px] font-bold text-sky-700 leading-none">關卡</div>
+            <div id="level-display" class="text-lg font-black text-[#0e4a7b] leading-tight">1</div>
+          </div>
+          <button id="sound-btn" type="button" aria-label="切換音效"
+            class="bg-white/85 hover:bg-white border border-sky-300 rounded-full w-7 h-7 flex items-center justify-center text-sm shadow-sm active:scale-90 transition">
+            🔊
+          </button>
+        </div>
+      </div>
 
-        <!-- Reset All Button -->
-        <button id="reset-btn" type="button"
-          class="flex items-center gap-2 bg-[#C41E3A] hover:bg-[#A01830] text-white px-4 py-2 rounded-full font-bold shadow-sm transition active:scale-95">
-          <span>↺</span>
-          <span>全部重置</span>
-        </button>
+      <!-- Distant Snowy Village + Cute Santa SVG -->
+      <div class="relative h-16 mt-1 flex items-end justify-between">
+        <!-- Snowy hills & cottages SVG -->
+        <svg viewBox="0 0 260 65" class="w-3/4 h-full" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+          <path d="M0 45 Q55 24 115 44 T260 38 L260 65 L0 65 Z" fill="#dff4ff" />
+          <path d="M0 52 Q80 38 175 52 T260 46 L260 65 L0 65 Z" fill="#ffffff" />
+          <!-- Pine Trees -->
+          <polygon points="18,46 8,62 28,62" fill="#2e8b57" />
+          <polygon points="18,36 10,50 26,50" fill="#3cb371" />
+          <polygon points="36,48 28,62 44,62" fill="#227044" />
+          <polygon points="36,40 29,52 43,52" fill="#2e8b57" />
+          <!-- Little Snowy House 1 -->
+          <rect x="86" y="42" width="18" height="14" fill="#89c4e1" />
+          <polygon points="82,43 95,31 108,43" fill="#ffffff" />
+          <rect x="92" y="48" width="5" height="6" fill="#ffcf33" />
+          <!-- Little Snowy House 2 -->
+          <rect x="148" y="39" width="22" height="17" fill="#6fb1d6" />
+          <polygon points="144,40 159,26 174,40" fill="#ffffff" />
+          <rect x="155" y="44" width="6" height="6" fill="#ffcf33" />
+        </svg>
+
+        <!-- Cute SVG Santa Claus holding a blue/gold gift box -->
+        <div class="w-24 h-24 -mb-2 -mr-1 relative z-10 pointer-events-none" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+            <!-- Body -->
+            <ellipse cx="60" cy="84" rx="34" ry="28" fill="#d92638" />
+            <ellipse cx="60" cy="90" rx="22" ry="18" fill="#b91c2c" />
+            <!-- White fur trim -->
+            <rect x="30" y="96" width="60" height="8" rx="4" fill="#ffffff" />
+            <!-- Head -->
+            <circle cx="60" cy="48" r="22" fill="#ffd6b8" />
+            <!-- Beard -->
+            <path d="M36 52 Q38 82 60 82 Q82 82 84 52 Q72 62 60 58 Q48 62 36 52 Z" fill="#ffffff" />
+            <!-- Eyes & Cheeks -->
+            <circle cx="52" cy="46" r="2.8" fill="#1e293b" />
+            <circle cx="68" cy="46" r="2.8" fill="#1e293b" />
+            <circle cx="47" cy="52" r="3.5" fill="#fda4af" opacity="0.7" />
+            <circle cx="73" cy="52" r="3.5" fill="#fda4af" opacity="0.7" />
+            <!-- Nose -->
+            <circle cx="60" cy="51" r="4" fill="#f43f5e" />
+            <!-- Hat -->
+            <path d="M36 38 Q56 10 84 36 Z" fill="#d92638" />
+            <rect x="34" y="34" width="52" height="9" rx="4.5" fill="#ffffff" />
+            <circle cx="84" cy="36" r="6" fill="#ffffff" />
+            <!-- Gift Box (Blue & Gold) -->
+            <rect x="44" y="72" width="32" height="28" rx="4" fill="#1e88e5" stroke="#ffffff" stroke-width="1.5" />
+            <rect x="57" y="72" width="6" height="28" fill="#ffcf33" />
+            <rect x="44" y="83" width="32" height="6" fill="#ffcf33" />
+            <path d="M60 72 Q50 61 55 70 Z" fill="#ffcf33" />
+            <path d="M60 72 Q70 61 65 70 Z" fill="#ffcf33" />
+            <!-- Hands holding gift -->
+            <circle cx="42" cy="84" r="6" fill="#ffd6b8" />
+            <circle cx="78" cy="84" r="6" fill="#ffd6b8" />
+          </svg>
+        </div>
       </div>
     </header>
 
-    <!-- 2x4 Grid of Circular Cards -->
-    <section id="cards-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-7 px-1 sm:px-4 pb-2">
-      <!-- Cards injected dynamically by JS -->
-    </section>
-
-    <!-- Victory Banner (shown when all 8 revealed) -->
-    <div id="victory-banner" class="hidden mt-6 bg-gradient-to-r from-[#1E5631] via-[#276b3d] to-[#1E5631] text-white rounded-2xl p-4 sm:p-5 text-center shadow-lg border-2 border-[#D4AF37]">
-      <p class="text-xl sm:text-2xl font-black mb-1">🎉 恭喜全部答對揭曉！聖誕快樂！ 🎉</p>
-      <p class="text-sm sm:text-base text-amber-100">你可以點擊上方「全部重置」再玩一次，或點擊任一圖案重溫介紹。</p>
-    </div>
-
-    <!-- Footer -->
-    <footer class="mt-6 text-center text-xs sm:text-sm text-[#8B1E1E]/75 font-medium">
-      適合課堂投影、家庭聚會與聖誕派對互動 ✦ 支援電腦與手機觸控
-    </footer>
-  </main>
-
-  <!-- Interactive Question Modal -->
-  <div id="question-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6">
-    <div class="relative w-full max-w-xl bg-white rounded-3xl border-4 border-[#C41E3A] shadow-2xl overflow-hidden animate-[popReveal_0.3s_ease-out]">
-
-      <!-- Top Modal Bar -->
-      <div class="bg-[#C41E3A] text-white px-5 py-3 flex items-center justify-between">
-        <span id="modal-number" class="font-bold text-sm sm:text-base bg-white/20 px-3 py-1 rounded-full">第 1 題</span>
-        <button id="modal-close-btn" type="button" aria-label="關閉視窗"
-          class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl font-bold transition">
-          ✕
-        </button>
+    <!-- ============ 2. PROGRESS BAR & SCORE ROW ============ -->
+    <div class="bg-[#e6f7ff] px-3 py-2 flex items-center justify-between gap-3 border-b-4 border-[#9be0fb] z-10 shadow-sm">
+      <!-- 3-Star Progress Bar -->
+      <div class="relative flex-1 h-4 bg-[#8ea6d8] rounded-full p-0.5 shadow-inner">
+        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-[#ffcf33] to-[#ff9f1a] rounded-full transition-all duration-300" style="width: 0%;"></div>
+        <!-- 3 Star Markers -->
+        <div class="absolute inset-0 flex items-center justify-evenly pointer-events-none">
+          <span id="p-star-1" class="text-sm text-[#4a5d88] drop-shadow-sm transition-all">★</span>
+          <span id="p-star-2" class="text-sm text-[#4a5d88] drop-shadow-sm transition-all">★</span>
+          <span id="p-star-3" class="text-sm text-[#4a5d88] drop-shadow-sm transition-all">★</span>
+        </div>
       </div>
 
-      <!-- Modal Body -->
-      <div class="p-5 sm:p-7 flex flex-col items-center text-center">
+      <!-- Golden Star Score Counter -->
+      <div class="flex items-center gap-1 min-w-[100px] justify-end">
+        <span class="text-2xl leading-none drop-shadow-sm">⭐</span>
+        <span id="score-display" class="text-2xl font-black tracking-wider text-[#263f8c]">00000</span>
+      </div>
+    </div>
 
-        <!-- Title Prompt -->
-        <h2 id="modal-prompt" class="text-2xl sm:text-3xl font-black text-[#1E5631] mb-2">
-          這是什麼？
-        </h2>
+    <!-- ============ 3. MAIN ICY GAME BOARD ============ -->
+    <main class="relative flex-1 flex flex-col px-2.5 pt-2.5 pb-2 z-10">
+      <!-- Combo Streak Badge -->
+      <div class="h-6 flex items-center justify-center mb-1">
+        <div id="combo-badge" class="hidden bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-black px-3 py-0.5 rounded-full shadow-md border border-white/80">
+          🔥 連擊 x2！
+        </div>
+      </div>
 
-        <!-- Silhouette / Full-color Display Stage -->
-        <div class="relative w-full max-w-[260px] h-[220px] flex items-center justify-center my-2">
-          <!-- Playful Red Question Marks -->
-          <div id="question-marks" aria-hidden="true">
-            <span class="q-mark text-3xl sm:text-4xl top-2 left-2" style="--rot: -18deg; animation-delay: 0s;">?</span>
-            <span class="q-mark text-2xl sm:text-3xl top-4 right-3" style="--rot: 20deg; animation-delay: 0.4s;">?</span>
-            <span class="q-mark text-2xl sm:text-3xl bottom-6 left-0" style="--rot: -12deg; animation-delay: 0.8s;">?</span>
-            <span class="q-mark text-3xl sm:text-4xl bottom-4 right-1" style="--rot: 15deg; animation-delay: 1.2s;">?</span>
-            <span class="q-mark text-xl top-1/2 -left-4" style="--rot: -25deg; animation-delay: 0.6s;">?</span>
-            <span class="q-mark text-xl top-1/2 -right-4" style="--rot: 22deg; animation-delay: 1.0s;">?</span>
+      <!-- Tableau Card Field -->
+      <div id="tableau-wrap" class="ice-board-bg relative w-full rounded-2xl flex-1 min-h-[300px] overflow-hidden">
+        <div id="tableau-board" class="relative w-full h-full mx-auto"></div>
+      </div>
+
+      <!-- Bottom Piles Control Area inside Board -->
+      <div class="mt-3 mb-1 flex items-center justify-center gap-5 relative z-20">
+        <!-- Left: Joker Wild Card Pile -->
+        <div class="relative flex flex-col items-center">
+          <span id="joker-count-badge"
+            class="absolute -top-2 -left-2 z-20 w-6 h-6 rounded-full bg-[#0e4a7b] border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">
+            1
+          </span>
+          <div id="joker-pile-btn" class="pile-card" title="點擊使用麋鹿萬用牌">
+            <!-- Rendered by JS -->
           </div>
-
-          <!-- SVG Container -->
-          <div id="modal-svg-container" class="w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center is-silhouette">
-            <!-- SVG injected dynamically -->
-          </div>
+          <span class="text-[11px] font-bold text-sky-100 mt-1">萬用牌</span>
         </div>
 
-        <!-- Hint Toggle & Clue Box -->
-        <div id="hint-section" class="w-full mb-4">
-          <button id="hint-toggle-btn" type="button"
-            class="text-sm font-bold text-[#8B1E1E] bg-amber-100 hover:bg-amber-200 border border-[#D4AF37] px-4 py-1.5 rounded-full transition">
-            💡 顯示提示
+        <!-- Center: Draw Pile -->
+        <div class="relative flex flex-col items-center">
+          <div class="bg-[#0e4a7b]/90 border border-sky-300 text-white text-xs font-black px-2.5 py-0.5 rounded-full mb-1 shadow">
+            <span id="deck-count-display">20</span>
+          </div>
+          <div id="draw-pile-btn" class="pile-card -mt-1" title="點擊抽牌">
+            <!-- Card Back rendered by JS -->
+          </div>
+          <span class="text-[11px] font-bold text-sky-100 mt-1">抽牌堆</span>
+        </div>
+
+        <!-- Right: Active Waste Card -->
+        <div class="relative flex flex-col items-center">
+          <div id="active-card-slot" class="pile-card cursor-default">
+            <!-- Rendered by JS -->
+          </div>
+          <span class="text-[11px] font-bold text-amber-200 mt-1">目前牌面</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============ 4. BOTTOM WOODEN POWER-UP BAR ============ -->
+    <footer class="relative z-20 px-2.5 pt-1 pb-3 flex items-center justify-between gap-2 bg-gradient-to-t from-[#082d4d] to-transparent">
+      <!-- 1. Menu / Restart -->
+      <button id="btn-menu" type="button" class="gold-menu-btn w-14 h-14 flex flex-col items-center justify-center text-white">
+        <span class="text-xl leading-none">☰</span>
+        <span class="text-[10px] font-black mt-0.5 text-[#5a3200]">選單</span>
+      </button>
+
+      <!-- 2. Joker Wild Card -->
+      <button id="btn-power-joker" type="button" class="wood-btn flex-1 h-14 flex flex-col items-center justify-center">
+        <span class="text-xl leading-none">🦌</span>
+        <span class="text-[10px] font-bold text-white drop-shadow mt-0.5">萬用牌</span>
+        <span id="badge-joker" class="absolute -top-1.5 -right-1 bg-[#d81b7e] border border-white text-white text-[10px] font-black px-1.5 rounded-full">1</span>
+      </button>
+
+      <!-- 3. Star Hint -->
+      <button id="btn-power-hint" type="button" class="wood-btn flex-1 h-14 flex flex-col items-center justify-center">
+        <span class="text-xl leading-none">⭐</span>
+        <span class="text-[10px] font-bold text-white drop-shadow mt-0.5">提示</span>
+        <span id="badge-hint" class="absolute -top-1.5 -right-1 bg-[#1e88e5] border border-white text-white text-[10px] font-black px-1.5 rounded-full">3</span>
+      </button>
+
+      <!-- 4. Shuffle Board -->
+      <button id="btn-power-shuffle" type="button" class="wood-btn flex-1 h-14 flex flex-col items-center justify-center">
+        <span class="text-xl leading-none">🔀</span>
+        <span class="text-[10px] font-bold text-white drop-shadow mt-0.5">洗牌</span>
+        <span id="badge-shuffle" class="absolute -top-1.5 -right-1 bg-[#2e8b57] border border-white text-white text-[10px] font-black px-1.5 rounded-full">1</span>
+      </button>
+
+      <!-- 5. Undo -->
+      <button id="btn-power-undo" type="button" class="wood-btn flex-1 h-14 flex flex-col items-center justify-center">
+        <span class="text-xl leading-none">↩️</span>
+        <span class="text-[10px] font-bold text-white drop-shadow mt-0.5">復原</span>
+        <span id="badge-undo" class="absolute -top-1.5 -right-1 bg-[#f59e0b] border border-white text-white text-[10px] font-black px-1.5 rounded-full">x2</span>
+      </button>
+    </footer>
+
+    <!-- ============ 5. MENU MODAL ============ -->
+    <div id="menu-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+      <div class="w-full max-w-xs bg-[#f0f9ff] border-4 border-[#8ad8f8] rounded-3xl p-5 text-center shadow-2xl">
+        <h2 class="text-2xl font-black text-[#0e4a7b] mb-3">🎄 遊戲選單</h2>
+        <p class="text-xs font-bold text-sky-700 mb-4">選擇關卡或重新開始目前進度</p>
+
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button type="button" data-level="0" class="level-select-btn bg-white hover:bg-sky-100 border-2 border-sky-400 rounded-xl py-2 font-black text-[#0e4a7b]">關卡 1</button>
+          <button type="button" data-level="1" class="level-select-btn bg-white hover:bg-sky-100 border-2 border-sky-400 rounded-xl py-2 font-black text-[#0e4a7b]">關卡 2</button>
+          <button type="button" data-level="2" class="level-select-btn bg-white hover:bg-sky-100 border-2 border-sky-400 rounded-xl py-2 font-black text-[#0e4a7b]">關卡 3</button>
+        </div>
+
+        <button id="btn-restart-level" type="button"
+          class="w-full bg-[#d81b7e] hover:bg-[#b9156a] text-white font-black py-2.5 rounded-full shadow-md mb-2.5 transition">
+          ↺ 重新開始本關
+        </button>
+        <button id="btn-close-menu" type="button"
+          class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 rounded-full transition">
+          繼續遊戲
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ 6. WIN / LOSE RESULT MODAL ============ -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+      <div class="w-full max-w-xs bg-[#f0f9ff] border-4 border-[#ffcf33] rounded-3xl p-6 text-center shadow-2xl">
+        <div id="result-icon" class="text-5xl mb-2">🎉</div>
+        <h2 id="result-title" class="text-2xl font-black text-[#0e4a7b] mb-2">過關成功！</h2>
+
+        <div id="result-stars" class="flex justify-center gap-2 text-4xl mb-3">
+          <span class="text-slate-300">★</span>
+          <span class="text-slate-300">★</span>
+          <span class="text-slate-300">★</span>
+        </div>
+
+        <p id="result-subtitle" class="text-sm font-bold text-sky-800 mb-3">太棒了！你清除了所有聖誕紙牌！</p>
+        <div class="bg-white rounded-2xl border-2 border-sky-200 py-2 px-4 mb-5">
+          <div class="text-xs font-bold text-sky-600">最終得分</div>
+          <div id="result-score" class="text-3xl font-black text-[#263f8c]">00000</div>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <button id="btn-next-level" type="button"
+            class="w-full bg-gradient-to-r from-[#2e8b57] to-[#227044] text-white font-black py-2.5 rounded-full shadow-md active:scale-95 transition">
+            下一關 →
           </button>
-          <p id="hint-text" class="hidden mt-2 text-sm sm:text-base font-medium text-[#5c3a21] bg-amber-50 border border-amber-200 rounded-xl px-4 py-2">
-            <!-- Hint text injected dynamically -->
-          </p>
-        </div>
-
-        <!-- Quiz Section (Before Reveal) -->
-        <div id="quiz-section" class="w-full">
-          <!-- 4 Multiple Choice Buttons -->
-          <div id="options-grid" class="grid grid-cols-2 gap-3 mb-4">
-            <!-- Option buttons injected dynamically -->
-          </div>
-
-          <!-- Wrong answer feedback -->
-          <p id="feedback-text" class="hidden text-sm sm:text-base font-bold text-[#C41E3A] mb-3"></p>
-
-          <!-- Host-led Reveal Answer Button -->
-          <button id="reveal-btn" type="button"
-            class="w-full sm:w-auto px-8 py-2.5 bg-[#1E5631] hover:bg-[#164225] text-white font-bold rounded-full shadow-md transition active:scale-95">
-            查看答案
+          <button id="btn-replay-level" type="button"
+            class="w-full bg-[#d81b7e] hover:bg-[#b9156a] text-white font-black py-2.5 rounded-full shadow-md active:scale-95 transition">
+            ↺ 再玩一次
           </button>
         </div>
-
-        <!-- Answer Section (After Reveal) -->
-        <div id="answer-section" class="hidden w-full flex-col items-center">
-          <!-- Red Rounded Pill Banner (Classic game card style) -->
-          <div id="answer-name"
-            class="inline-block bg-[#C41E3A] text-white text-2xl sm:text-3xl font-black px-8 py-2 rounded-full shadow-md border-2 border-[#D4AF37] mb-3">
-            <!-- Item name -->
-          </div>
-          <p id="answer-fact" class="text-sm sm:text-base text-gray-700 leading-relaxed bg-[#FFF9F0] border border-[#D4AF37]/50 rounded-2xl px-4 py-3 mb-5 max-w-md">
-            <!-- Festive fact -->
-          </p>
-
-          <!-- Navigation Buttons -->
-          <div class="flex flex-wrap justify-center gap-3 w-full">
-            <button id="back-home-btn" type="button"
-              class="flex-1 sm:flex-none px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-full transition active:scale-95">
-              返回首頁
-            </button>
-            <button id="next-question-btn" type="button"
-              class="flex-1 sm:flex-none px-6 py-2.5 bg-[#1E5631] hover:bg-[#164225] text-white font-bold rounded-full shadow-md transition active:scale-95">
-              下一題 →
-            </button>
-          </div>
-        </div>
-
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================
-    // 1. Game Data: 8 Christmas Items with Custom Crisp SVGs
+    // 1. Constants & Level Layouts (3 distinct Christmas layouts)
     // =========================================================
-    const CHRISTMAS_ITEMS = [
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const RANK_TO_VAL = {};
+    RANKS.forEach((r, i) => (RANK_TO_VAL[r] = i + 1));
+
+    // Normalized grid coordinates (col in half-steps, row in card height steps)
+    // Each card overlaps any card on a lower row whose horizontal distance < 0.9
+    const LEVELS = [
       {
-        id: 1,
-        name: "雪人",
-        hint: "用冬天潔白的雪球堆起來，有胡蘿蔔紅鼻子和溫暖圍巾！",
-        fact: "雪人象徵純潔與冬日的歡樂。在世界各地，堆雪人是孩子們最喜愛的冬季傳統活動之一！",
-        svg: `
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-            <!-- Arms -->
-            <path d="M58 102 L26 78 M36 86 L28 66 M44 92 L22 92" stroke="#6B4423" stroke-width="6" stroke-linecap="round" fill="none"/>
-            <path d="M142 102 L174 78 M164 86 L172 66 M156 92 L178 92" stroke="#6B4423" stroke-width="6" stroke-linecap="round" fill="none"/>
-            <!-- Body -->
-            <circle cx="100" cy="144" r="44" fill="#F0F8FF" stroke="#CBD5E1" stroke-width="3"/>
-            <circle cx="100" cy="96" r="32" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
-            <!-- Scarf -->
-            <path d="M72 72 Q100 84 128 72 L126 84 Q100 94 74 84 Z" fill="#C41E3A"/>
-            <path d="M116 78 L128 118 L114 122 L106 82 Z" fill="#C41E3A"/>
-            <line x1="112" y1="108" x2="124" y2="104" stroke="#FFD700" stroke-width="3"/>
-            <!-- Head -->
-            <circle cx="100" cy="56" r="24" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
-            <!-- Hat -->
-            <rect x="70" y="34" width="60" height="8" rx="4" fill="#1E293B"/>
-            <rect x="82" y="10" width="36" height="26" rx="3" fill="#1E293B"/>
-            <rect x="82" y="27" width="36" height="7" fill="#C41E3A"/>
-            <!-- Face -->
-            <circle cx="91" cy="52" r="3" fill="#1E293B"/>
-            <circle cx="109" cy="52" r="3" fill="#1E293B"/>
-            <polygon points="100,56 122,61 100,64" fill="#F97316"/>
-            <path d="M90 67 Q100 73 110 67" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <!-- Buttons -->
-            <circle cx="100" cy="100" r="4" fill="#1E293B"/>
-            <circle cx="100" cy="114" r="4" fill="#1E293B"/>
-            <circle cx="100" cy="136" r="4.5" fill="#1E293B"/>
-            <circle cx="100" cy="154" r="4.5" fill="#1E293B"/>
-          </svg>
-        `
+        name: '關卡 1',
+        jokers: 1,
+        hints: 3,
+        shuffles: 1,
+        undos: 2,
+        targetScore: 1500,
+        // Compact charming layout inspired by the screenshot
+        slots: [
+          // Row 0 (top 2)
+          { col: -0.55, row: 0 }, { col: 0.55, row: 0 },
+          // Row 1 (4 cards)
+          { col: -1.65, row: 1.0 }, { col: -0.55, row: 1.0 }, { col: 0.55, row: 1.0 }, { col: 1.65, row: 1.0 },
+          // Row 2 (3 cards)
+          { col: -1.1, row: 1.75 }, { col: 0, row: 1.75 }, { col: 1.1, row: 1.75 },
+          // Row 3 (2 cards)
+          { col: -0.55, row: 2.5 }, { col: 0.55, row: 2.5 }
+        ]
       },
       {
-        id: 2,
-        name: "麋鹿雪橇",
-        hint: "平安夜裡，會在天空中飛翔、幫忙運送禮物的神秘交通工具！",
-        fact: "傳說聖誕老人會駕著由九隻麋鹿（包括紅鼻子的魯道夫）拉的雪橇，在平安夜為乖孩子送禮物。",
-        svg: `
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-            <!-- Reins -->
-            <path d="M72 104 Q102 108 134 94" stroke="#D4AF37" stroke-width="3" fill="none"/>
-            <!-- Sleigh Runner -->
-            <path d="M18 148 L78 148 Q98 148 96 128" stroke="#D4AF37" stroke-width="6" fill="none" stroke-linecap="round"/>
-            <line x1="34" y1="130" x2="34" y2="148" stroke="#D4AF37" stroke-width="5"/>
-            <line x1="68" y1="130" x2="68" y2="148" stroke="#D4AF37" stroke-width="5"/>
-            <!-- Sleigh Body -->
-            <path d="M22 104 Q22 136 44 136 L78 136 Q90 136 86 112 L74 112 Q70 122 54 122 L38 122 Q34 112 34 104 Z" fill="#C41E3A"/>
-            <!-- Gift Sack -->
-            <circle cx="48" cy="108" r="14" fill="#1E5631"/>
-            <circle cx="38" cy="112" r="8" fill="#D4AF37"/>
-            <!-- Santa Silhouette in Sleigh -->
-            <circle cx="64" cy="94" r="10" fill="#FDE68A"/>
-            <path d="M54 90 Q64 74 74 90 Z" fill="#C41E3A"/>
-            <circle cx="76" cy="84" r="3.5" fill="#FFFFFF"/>
-            <!-- Reindeer -->
-            <ellipse cx="146" cy="114" rx="22" ry="12" fill="#8B5A2B"/>
-            <!-- Reindeer Legs -->
-            <path d="M130 122 L120 144 M138 124 L134 146 M158 122 L168 144 M162 120 L178 136" stroke="#8B5A2B" stroke-width="5" stroke-linecap="round"/>
-            <!-- Reindeer Neck & Head -->
-            <path d="M160 106 L174 84 L188 88 L172 108 Z" fill="#8B5A2B"/>
-            <ellipse cx="179" cy="86" rx="10" ry="7" fill="#8B5A2B"/>
-            <!-- Red Nose -->
-            <circle cx="190" cy="86" r="4" fill="#EF4444"/>
-            <!-- Antlers -->
-            <path d="M174 79 L168 62 M171 71 L160 66 M178 79 L184 64 M181 71 L190 66" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
-            <!-- Sparkles -->
-            <circle cx="105" cy="74" r="3" fill="#FFD700"/>
-            <circle cx="122" cy="64" r="2.5" fill="#FFD700"/>
-            <circle cx="94" cy="60" r="2" fill="#FFD700"/>
-          </svg>
-        `
+        name: '關卡 2',
+        jokers: 1,
+        hints: 3,
+        shuffles: 1,
+        undos: 2,
+        targetScore: 2200,
+        // Christmas Tree pyramid
+        slots: [
+          { col: 0, row: 0 },
+          { col: -0.6, row: 0.85 }, { col: 0.6, row: 0.85 },
+          { col: -1.2, row: 1.7 }, { col: 0, row: 1.7 }, { col: 1.2, row: 1.7 },
+          { col: -1.8, row: 2.55 }, { col: -0.6, row: 2.55 }, { col: 0.6, row: 2.55 }, { col: 1.8, row: 2.55 },
+          { col: -1.2, row: 3.35 }, { col: 0, row: 3.35 }, { col: 1.2, row: 3.35 }
+        ]
       },
       {
-        id: 3,
-        name: "聖誕襪",
-        hint: "掛在壁爐邊或床頭，裡面常常會裝滿糖果和小驚喜！",
-        fact: "相傳聖尼古拉曾把金幣從煙囪丟下，剛好掉進掛在壁爐旁烘乾的襪子裡，從此演變成掛聖誕襪的習俗。",
-        svg: `
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-            <!-- Hanging loop -->
-            <path d="M84 36 C70 18 96 12 96 36" stroke="#D4AF37" stroke-width="5" fill="none" stroke-linecap="round"/>
-            <!-- Candy Cane peeking out -->
-            <path d="M116 70 L122 32 C124 18 144 20 142 36" stroke="#FFFFFF" stroke-width="14" fill="none" stroke-linecap="round"/>
-            <path d="M116 70 L122 32 C124 18 144 20 142 36" stroke="#C41E3A" stroke-width="14" stroke-dasharray="10 10" fill="none" stroke-linecap="round"/>
-            <!-- Stocking Body -->
-            <path d="M74 60 L132 60 L132 132 C132 162 114 176 86 176 L58 176 C40 176 34 160 38 146 C42 132 58 128 74 128 Z" fill="#C41E3A"/>
-            <!-- Heel & Toe Patches -->
-            <path d="M132 132 C132 152 122 164 106 168 C108 150 116 138 132 132 Z" fill="#1E5631"/>
-            <path d="M58 176 C40 176 34 160 38 146 C42 136 52 130 62 130 C56 144 54 160 58 176 Z" fill="#1E5631"/>
-            <!-- Fluffy White Cuff -->
-            <rect x="64" y="46" width="78" height="28" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
-            <!-- Gold Star Decoration -->
-            <polygon points="103,96 107,108 120,108 109,115 113,127 103,120 93,127 97,115 86,108 99,108" fill="#FFD700"/>
-          </svg>
-        `
-      },
-      {
-        id: 4,
-        name: "聖誕花圈",
-        hint: "圓滾滾的綠色植物裝飾，常常掛在大門上迎接客人！",
-        fact: "聖誕花圈的圓形代表永恆與團圓，常綠的枝葉象徵生生不息，掛在門上代表歡迎平安與祝福。",
-        svg: `
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-            <!-- Outer Wreath Base -->
-            <circle cx="100" cy="104" r="62" fill="none" stroke="#1E5631" stroke-width="34"/>
-            <circle cx="100" cy="104" r="62" fill="none" stroke="#2D7A47" stroke-width="24" stroke-dasharray="18 14" stroke-linecap="round"/>
-            <!-- Inner shadow ring -->
-            <circle cx="100" cy="104" r="46" fill="none" stroke="#143D22" stroke-width="3"/>
-            <!-- Berries -->
-            <circle cx="62" cy="70" r="6" fill="#C41E3A"/>
-            <circle cx="52" cy="78" r="5" fill="#EF4444"/>
-            <circle cx="144" cy="76" r="6" fill="#C41E3A"/>
-            <circle cx="152" cy="86" r="5" fill="#EF4444"/>
-            <circle cx="54" cy="134" r="6" fill="#C41E3A"/>
-            <circle cx="146" cy="136" r="6" fill="#C41E3A"/>
-            <circle cx="100" cy="166" r="6" fill="#C41E3A"/>
-            <!-- Gold Baubles -->
-            <circle cx="42" cy="106" r="7" fill="#FFD700"/>
-            <circle cx="158" cy="112" r="7" fill="#FFD700"/>
-            <circle cx="76" cy="158" r="6" fill="#FFD700"/>
-            <circle cx="124" cy="158" r="6" fill="#FFD700"/>
-            <!-- Top Red Bow -->
-            <path d="M100 46 L74 26 Q60 40 76 54 Z" fill="#C41E3A"/>
-            <path d="M100 46 L126 26 Q140 40 124 54 Z" fill="#C41E3A"/>
-            <path d="M92 50 L78 82 L94 74 Z" fill="#A01830"/>
-            <path d="M108 50 L122 82 L106 74 Z" fill="#A01830"/>
-            <circle cx="100" cy="46" r="9" fill="#EF4444"/>
-          </svg>
-        `
-      },
-      {
-        id: 5,
-        name: "拐杖糖",
-        hint: "紅白相間、彎彎像小拐杖的甜滋滋薄荷糖果！",
-        fact: "拐杖糖倒過來看像英文字母「J」，也可以像牧羊人的手杖，是聖誕節最經典的甜蜜代表。",
-        svg: `
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-            <!-- Candy Cane Body -->
-            <path d="M114 176 L114 66 C114 36 68 36 68 66 L68 78" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
-            <path d="M114 176 L114 66 C114 36 68 36 68 66 L68 78" fill="none" stroke="#E2E8F0" stroke-width="28" stroke-linecap="round" opacity="0.4"/>
-            <!-- Red Stripes -->
-            <path d="M114 176 L114 66 C114 36 68 36 68 66 L68 78" fill="none" stroke="#C41E3A" stroke-width="26" stroke-dasharray="16 18" stroke-linecap="butt"/>
-            <!-- Green Bow on Cane -->
-            <path d="M114 112 L84 96 Q74 110 88 122 Z" fill="#1E5631"/>
-            <path d="M114 112 L144 96 Q154 110 140 122 Z" fill="#1E5631"/>
-            <path d="M108 118 L94 152 L108 144 Z" fill="#143D22"/>
-            <path d="M120 118 L134 152 L120 144 Z" fill="#143D22"/>
-            <circle cx="114" cy="112" r="9" fill="#2D7A47"/>
-          </svg>
-        `
-      },
-      {
-        id: 6,
-        name: "槲寄生",
-        hint: "綁著紅緞帶的小綠枝，傳說站在它底下會帶來好運與祝福！",
-        fact: "槲寄生在歐美傳統中象徵和平與愛，聖誕節常將它掛在門楣上，祝福所有來到家裡的親友。",
-        svg: `
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-            <!-- Stems -->
-            <path d="M100 48 Q84 96 62 146" stroke="#1E5631" stroke-width="5" fill="none"/>
-            <path d="M100 48 Q116 96 138 146" stroke="#1E5631" stroke-width="5" fill="none"/>
-            <path d="M100 48 L100 154" stroke="#1E5631" stroke-width="5" fill="none"/>
-            <!-- Leaves Left -->
-            <ellipse cx="72" cy="96" rx="14" ry="26" transform="rotate(-38 72 96)" fill="#2D7A47"/>
-            <ellipse cx="58" cy="134" rx="13" ry="24" transform="rotate(-28 58 134)" fill="#1E5631"/>
-            <ellipse cx="88" cy="144" rx="12" ry="22" transform="rotate(-12 88 144)" fill="#2D7A47"/>
-            <!-- Leaves Right -->
-            <ellipse cx="128" cy="96" rx="14" ry="26" transform="rotate(38 128 96)" fill="#2D7A47"/>
-            <ellipse cx="142" cy="134" rx="13" ry="24" transform="rotate(28 142 134)" fill="#1E5631"/>
-            <ellipse cx="112" cy="144" rx="12" ry="22" transform="rotate(12 112 144)" fill="#2D7A47"/>
-            <!-- Berries -->
-            <circle cx="94" cy="112" r="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-            <circle cx="108" cy="114" r="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-            <circle cx="101" cy="126" r="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-            <!-- Top Red Bow -->
-            <path d="M100 48 L70 28 Q56 44 74 58 Z" fill="#C41E3A"/>
-            <path d="M100 48 L130 28 Q144 44 126 58 Z" fill="#C41E3A"/>
-            <path d="M92 52 L80 86 L95 78 Z" fill="#A01830"/>
-            <path d="M108 52 L120 86 L105 78 Z" fill="#A01830"/>
-            <circle cx="100" cy="48" r="10" fill="#EF4444"/>
-          </svg>
-        `
-      },
-      {
-        id: 7,
-        name: "薑餅人",
-        hint: "用薑汁和蜂蜜烤出來的香脆人形餅乾，身上有白色糖霜！",
-        fact: "據說英國伊麗莎白一世最早讓人把薑餅做成賓客的模樣，後來逐漸變成聖誕節最受歡迎的點心。",
-        svg: `
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-            <!-- Body / Limbs -->
-            <path d="M100 72
-                     C82 72 48 72 42 88
-                     C38 100 54 106 72 104
-                     L72 132
-                     L56 164
-                     C50 176 66 184 76 172
-                     L100 144
-                     L124 172
-                     C134 184 150 176 144 164
-                     L128 132
-                     L128 104
-                     C146 106 162 100 158 88
-                     C152 72 118 72 100 72 Z" fill="#B46934"/>
-            <!-- Head -->
-            <circle cx="100" cy="52" r="28" fill="#B46934"/>
-            <!-- Icing Zigzags -->
-            <path d="M52 84 L58 94 L64 84" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M136 84 L142 94 L148 84" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M62 154 L76 156" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M124 156 L138 154" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <!-- Face -->
-            <circle cx="90" cy="48" r="4" fill="#FFFFFF"/>
-            <circle cx="110" cy="48" r="4" fill="#FFFFFF"/>
-            <path d="M88 60 Q100 70 112 60" stroke="#C41E3A" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <!-- Buttons & Bowtie -->
-            <polygon points="88,78 100,84 88,90" fill="#1E5631"/>
-            <polygon points="112,78 100,84 112,90" fill="#1E5631"/>
-            <circle cx="100" cy="84" r="4" fill="#1E5631"/>
-            <circle cx="100" cy="108" r="5.5" fill="#C41E3A"/>
-            <circle cx="100" cy="126" r="5.5" fill="#1E5631"/>
-          </svg>
-        `
-      },
-      {
-        id: 8,
-        name: "聖誕禮物堆",
-        hint: "包裝得漂漂亮亮、綁上大蝴蝶結，放在聖誕樹下等大家來拆！",
-        fact: "互贈聖誕禮物的習俗源自東方三博士向聖嬰獻禮的故事，代表彼此分享愛、感謝與喜悅。",
-        svg: `
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-            <!-- Back Gift (Green) -->
-            <rect x="44" y="106" width="82" height="68" rx="6" fill="#1E5631"/>
-            <rect x="78" y="106" width="14" height="68" fill="#D4AF37"/>
-            <rect x="38" y="96" width="94" height="16" rx="4" fill="#2D7A47"/>
-            <rect x="78" y="96" width="14" height="16" fill="#D4AF37"/>
-            <!-- Right Gift (Gold/Yellow) -->
-            <rect x="108" y="122" width="58" height="52" rx="5" fill="#D4AF37"/>
-            <rect x="131" y="122" width="12" height="52" fill="#C41E3A"/>
-            <rect x="103" y="114" width="68" height="14" rx="4" fill="#E5C158"/>
-            <rect x="131" y="114" width="12" height="14" fill="#C41E3A"/>
-            <!-- Top Gift (Red) -->
-            <rect x="64" y="54" width="64" height="44" rx="5" fill="#C41E3A"/>
-            <rect x="90" y="54" width="12" height="44" fill="#FFFFFF"/>
-            <rect x="59" y="46" width="74" height="14" rx="4" fill="#E02E4A"/>
-            <rect x="90" y="46" width="12" height="14" fill="#FFFFFF"/>
-            <!-- Ribbon Bow on Top Gift -->
-            <path d="M96 46 Q74 20 82 44 Z" fill="#FFD700"/>
-            <path d="M96 46 Q118 20 110 44 Z" fill="#FFD700"/>
-            <circle cx="96" cy="44" r="6" fill="#F59E0B"/>
-          </svg>
-        `
+        name: '關卡 3',
+        jokers: 2,
+        hints: 3,
+        shuffles: 2,
+        undos: 3,
+        targetScore: 3000,
+        // Twin Peaks
+        slots: [
+          { col: -1.5, row: 0.1 }, { col: 1.5, row: 0.1 },
+          { col: -2.05, row: 0.95 }, { col: -0.95, row: 0.95 }, { col: 0.95, row: 0.95 }, { col: 2.05, row: 0.95 },
+          { col: -2.05, row: 1.85 }, { col: -0.95, row: 1.85 }, { col: 0, row: 1.85 }, { col: 0.95, row: 1.85 }, { col: 2.05, row: 1.85 },
+          { col: -1.5, row: 2.75 }, { col: -0.5, row: 2.75 }, { col: 0.5, row: 2.75 }, { col: 1.5, row: 2.75 }
+        ]
       }
     ];
 
     // =========================================================
-    // 2. State Management
+    // 2. Game State
     // =========================================================
-    let revealedIds = new Set();
-    let currentItemIndex = null;
+    let currentLevelIdx = 0;
+    let tableau = [];
+    let drawDeck = [];
+    let activeCard = null;
+    let score = 0;
+    let combo = 0;
+    let powerUps = { joker: 1, hint: 3, shuffle: 1, undo: 2 };
+    let historyStack = [];
     let soundEnabled = true;
     let audioCtx = null;
+    let isLocked = false;
+    let collectedCount = 0;
 
     // DOM Elements
-    const cardsGrid = document.getElementById('cards-grid');
-    const progressText = document.getElementById('progress-text');
-    const victoryBanner = document.getElementById('victory-banner');
-    const resetBtn = document.getElementById('reset-btn');
-    const soundToggleBtn = document.getElementById('sound-toggle-btn');
-    const soundIcon = document.getElementById('sound-icon');
-    const soundLabel = document.getElementById('sound-label');
+    const tableauBoard = document.getElementById('tableau-board');
+    const activeCardSlot = document.getElementById('active-card-slot');
+    const drawPileBtn = document.getElementById('draw-pile-btn');
+    const jokerPileBtn = document.getElementById('joker-pile-btn');
+    const deckCountDisplay = document.getElementById('deck-count-display');
+    const jokerCountBadge = document.getElementById('joker-count-badge');
+    const scoreDisplay = document.getElementById('score-display');
+    const levelDisplay = document.getElementById('level-display');
+    const comboBadge = document.getElementById('combo-badge');
+    const progressBarFill = document.getElementById('progress-bar-fill');
+    const collectionSlotsEl = document.getElementById('collection-slots');
 
-    // Modal Elements
-    const modal = document.getElementById('question-modal');
-    const modalNumber = document.getElementById('modal-number');
-    const modalCloseBtn = document.getElementById('modal-close-btn');
-    const modalPrompt = document.getElementById('modal-prompt');
-    const questionMarks = document.getElementById('question-marks');
-    const modalSvgContainer = document.getElementById('modal-svg-container');
-    const hintSection = document.getElementById('hint-section');
-    const hintToggleBtn = document.getElementById('hint-toggle-btn');
-    const hintText = document.getElementById('hint-text');
-    const quizSection = document.getElementById('quiz-section');
-    const optionsGrid = document.getElementById('options-grid');
-    const feedbackText = document.getElementById('feedback-text');
-    const revealBtn = document.getElementById('reveal-btn');
-    const answerSection = document.getElementById('answer-section');
-    const answerName = document.getElementById('answer-name');
-    const answerFact = document.getElementById('answer-fact');
-    const backHomeBtn = document.getElementById('back-home-btn');
-    const nextQuestionBtn = document.getElementById('next-question-btn');
+    const badgeJoker = document.getElementById('badge-joker');
+    const badgeHint = document.getElementById('badge-hint');
+    const badgeShuffle = document.getElementById('badge-shuffle');
+    const badgeUndo = document.getElementById('badge-undo');
+
+    const btnPowerJoker = document.getElementById('btn-power-joker');
+    const btnPowerHint = document.getElementById('btn-power-hint');
+    const btnPowerShuffle = document.getElementById('btn-power-shuffle');
+    const btnPowerUndo = document.getElementById('btn-power-undo');
+
+    const menuModal = document.getElementById('menu-modal');
+    const resultModal = document.getElementById('result-modal');
 
     // =========================================================
-    // 3. Web Audio API Sound Effects (No external files needed)
+    // 3. Web Audio API Sound Effects
     // =========================================================
     function initAudio() {
       if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
     }
 
-    function playPop() {
+    function playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.14, delay = 0) {
       if (!soundEnabled) return;
       try {
         initAudio();
         if (!audioCtx) return;
+        const start = audioCtx.currentTime + delay;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(gainVal, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.12);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
       } catch (e) {}
     }
 
-    function playWrong() {
-      if (!soundEnabled) return;
-      try {
-        initAudio();
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(240, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(180, audioCtx.currentTime + 0.18);
-        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.22);
-      } catch (e) {}
+    function sfxFlip() { playTone(380, 'triangle', 0.08, 0.1); }
+    function sfxDraw() { playTone(260, 'sine', 0.1, 0.12); playTone(340, 'sine', 0.08, 0.08, 0.05); }
+    function sfxWrong() { playTone(180, 'sawtooth', 0.16, 0.1); }
+    function sfxMatch(comboStep) {
+      const base = 440 + Math.min(comboStep, 8) * 55;
+      playTone(base, 'sine', 0.16, 0.14);
+      playTone(base * 1.25, 'sine', 0.22, 0.12, 0.06);
+    }
+    function sfxJoker() {
+      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 'triangle', 0.22, 0.12, i * 0.05));
+    }
+    function sfxWin() {
+      [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 'sine', 0.35, 0.14, i * 0.09));
     }
 
-    function playChime() {
-      if (!soundEnabled) return;
-      try {
-        initAudio();
-        if (!audioCtx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-        notes.forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          const start = audioCtx.currentTime + i * 0.09;
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(0.16, start + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(start);
-          osc.stop(start + 0.46);
+    // =========================================================
+    // 4. SVG Card Renderers
+    // =========================================================
+    function getCardBackSVG() {
+      return `
+        <svg viewBox="0 0 60 80" class="w-full h-full">
+          <rect x="4" y="4" width="52" height="72" rx="6" fill="none" stroke="#8ad8f8" stroke-width="1.5" opacity="0.65"/>
+          <g stroke="#bae6fd" stroke-width="1.2" opacity="0.35">
+            <line x1="30" y1="10" x2="30" y2="70"/>
+            <line x1="10" y1="40" x2="50" y2="40"/>
+            <line x1="15" y1="20" x2="45" y2="60"/>
+            <line x1="45" y1="20" x2="15" y2="60"/>
+          </g>
+          <polygon points="30,22 20,40 40,40" fill="#7dd3fc"/>
+          <polygon points="30,30 16,52 44,52" fill="#38bdf8"/>
+          <rect x="27" y="52" width="6" height="7" fill="#bae6fd"/>
+          <circle cx="30" cy="20" r="2.5" fill="#ffcf33"/>
+        </svg>
+      `;
+    }
+
+    function getJokerSVG() {
+      return `
+        <svg viewBox="0 0 60 76" class="w-full h-full">
+          <!-- Side label -->
+          <text x="8" y="38" fill="#18579d" font-size="6.5" font-weight="900" text-anchor="middle" transform="rotate(-90 8 38)">JOKER</text>
+          <text x="52" y="38" fill="#d81b7e" font-size="6.5" font-weight="900" text-anchor="middle" transform="rotate(90 52 38)">WILD</text>
+          <!-- Antlers -->
+          <path d="M24 25 L17 12 M20 18 L14 16 M36 25 L43 12 M40 18 L46 16" stroke="#6b4423" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Santa Hat -->
+          <path d="M22 25 Q30 12 40 24 Z" fill="#d92638"/>
+          <rect x="21" y="23" width="20" height="4.5" rx="2.2" fill="#ffffff"/>
+          <circle cx="40" cy="23" r="3" fill="#ffffff"/>
+          <!-- Reindeer Face -->
+          <ellipse cx="30" cy="39" rx="11" ry="12" fill="#b47441"/>
+          <ellipse cx="30" cy="43" rx="7" ry="6" fill="#deb089"/>
+          <!-- Eyes -->
+          <circle cx="26" cy="36" r="1.8" fill="#1e293b"/>
+          <circle cx="34" cy="36" r="1.8" fill="#1e293b"/>
+          <!-- Red Nose -->
+          <circle cx="30" cy="42" r="3.4" fill="#ef4444"/>
+          <!-- Red Scarf -->
+          <path d="M22 50 Q30 56 38 50 L37 57 Q30 62 23 57 Z" fill="#d92638"/>
+          <path d="M32 54 L36 66 L31 67 L28 56 Z" fill="#d92638"/>
+        </svg>
+      `;
+    }
+
+    function createCardFaceHTML(card) {
+      if (card.isJoker) {
+        return `<div class="card-face joker">${getJokerSVG()}</div>`;
+      }
+      const colorClass = card.color; // 'pink' or 'blue'
+      return `
+        <div class="card-face ${colorClass}">
+          <span class="absolute top-1 left-1.5 text-[11px] font-black leading-none">${card.rank}</span>
+          <span class="text-3xl sm:text-[34px] font-black leading-none select-none">${card.rank}</span>
+          <span class="absolute bottom-1 right-1.5 text-[11px] font-black leading-none rotate-180">${card.rank}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 5. Deck & Level Initialization
+    // =========================================================
+    function buildShuffledDeck() {
+      const deck = [];
+      // 4 copies of each rank: 2 pink (hearts/diamonds), 2 blue (clubs/spades)
+      for (let i = 0; i < 4; i++) {
+        const color = i % 2 === 0 ? 'pink' : 'blue';
+        RANKS.forEach(rank => {
+          deck.push({
+            rank,
+            value: RANK_TO_VAL[rank],
+            color,
+            isJoker: false
+          });
         });
-      } catch (e) {}
-    }
-
-    // =========================================================
-    // 4. Falling Snowflakes & Confetti Burst
-    // =========================================================
-    function createSnowflakes() {
-      const layer = document.getElementById('snowflakes-layer');
-      const glyphs = ['❄', '❅', '❆', '•'];
-      for (let i = 0; i < 28; i++) {
-        const flake = document.createElement('span');
-        flake.className = 'snowflake';
-        flake.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
-        flake.style.left = `${Math.random() * 100}%`;
-        flake.style.fontSize = `${10 + Math.random() * 16}px`;
-        flake.style.animationDuration = `${8 + Math.random() * 10}s`;
-        flake.style.animationDelay = `${Math.random() * 10}s`;
-        layer.appendChild(flake);
       }
-    }
-
-    const confettiCanvas = document.getElementById('confetti-canvas');
-    const cCtx = confettiCanvas.getContext('2d');
-    let confettiParticles = [];
-    let confettiAnimId = null;
-
-    function resizeConfettiCanvas() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
-
-    function launchConfetti() {
-      resizeConfettiCanvas();
-      const colors = ['#C41E3A', '#1E5631', '#FFD700', '#FFFFFF', '#F59E0B', '#EF4444'];
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      for (let i = 0; i < 70; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 4 + Math.random() * 9;
-        confettiParticles.push({
-          x: cx,
-          y: cy - 30,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4,
-          size: 5 + Math.random() * 6,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 14,
-          alpha: 1
-        });
-      }
-      if (!confettiAnimId) {
-        updateConfetti();
-      }
-    }
-
-    function updateConfetti() {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      confettiParticles = confettiParticles.filter(p => p.alpha > 0.02);
-      confettiParticles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.25; // gravity
-        p.vx *= 0.985;
-        p.rotation += p.vRot;
-        p.alpha -= 0.015;
-        cCtx.save();
-        cCtx.globalAlpha = Math.max(0, p.alpha);
-        cCtx.translate(p.x, p.y);
-        cCtx.rotate((p.rotation * Math.PI) / 180);
-        cCtx.fillStyle = p.color;
-        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-        cCtx.restore();
-      });
-      if (confettiParticles.length > 0) {
-        confettiAnimId = requestAnimationFrame(updateConfetti);
-      } else {
-        confettiAnimId = null;
-      }
-    }
-
-    // =========================================================
-    // 5. Render Main Grid
-    // =========================================================
-    function renderGrid() {
-      cardsGrid.innerHTML = '';
-      CHRISTMAS_ITEMS.forEach((item, index) => {
-        const isRevealed = revealedIds.has(item.id);
-        const wrapper = document.createElement('button');
-        wrapper.type = 'button';
-        wrapper.className = 'shadow-card flex flex-col items-center focus:outline-none group';
-        wrapper.addEventListener('click', () => {
-          playPop();
-          openModal(index);
-        });
-
-        wrapper.innerHTML = `
-          <div class="relative w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-full bg-white border-4 ${isRevealed ? 'border-[#1E5631]' : 'border-[#C41E3A]'} shadow-md flex items-center justify-center p-4 sm:p-5 overflow-hidden transition-colors duration-300">
-            <div class="w-full h-full flex items-center justify-center ${isRevealed ? 'is-revealed' : 'is-silhouette'}">
-              ${item.svg}
-            </div>
-            ${isRevealed ? `
-              <span class="absolute top-1.5 right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1E5631] text-white flex items-center justify-center text-sm sm:text-base font-black shadow-md border-2 border-white" aria-label="已揭曉">✓</span>
-            ` : `
-              <span class="absolute bottom-1 right-1/2 translate-x-1/2 text-[11px] font-bold text-white bg-[#C41E3A]/90 px-2 py-0.5 rounded-full opacity-90 group-hover:opacity-100">?</span>
-            `}
-          </div>
-          <span class="mt-2.5 text-sm sm:text-base font-bold px-3 py-0.5 rounded-full ${isRevealed ? 'bg-[#1E5631] text-white shadow-sm' : 'text-[#8B1E1E]/80'}">
-            ${isRevealed ? item.name : `題目 ${index + 1}`}
-          </span>
-        `;
-        cardsGrid.appendChild(wrapper);
-      });
-
-      progressText.textContent = `已揭曉 ${revealedIds.size} / ${CHRISTMAS_ITEMS.length}`;
-      if (revealedIds.size === CHRISTMAS_ITEMS.length) {
-        victoryBanner.classList.remove('hidden');
-      } else {
-        victoryBanner.classList.add('hidden');
-      }
-    }
-
-    // =========================================================
-    // 6. Modal & Quiz Logic
-    // =========================================================
-    function buildOptions(correctItem) {
-      const others = CHRISTMAS_ITEMS.filter(item => item.id !== correctItem.id);
-      // Shuffle others
-      for (let i = others.length - 1; i > 0; i--) {
+      // Fisher-Yates shuffle
+      for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [others[i], others[j]] = [others[j], others[i]];
+        [deck[i], deck[j]] = [deck[j], deck[i]];
       }
-      const choices = [correctItem, ...others.slice(0, 3)];
-      // Shuffle choices
-      for (let i = choices.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [choices[i], choices[j]] = [choices[j], choices[i]];
-      }
-      return choices;
+      return deck;
     }
 
-    function openModal(index) {
-      currentItemIndex = index;
-      const item = CHRISTMAS_ITEMS[index];
-      const alreadyRevealed = revealedIds.has(item.id);
+    function startLevel(idx) {
+      currentLevelIdx = idx;
+      const lvl = LEVELS[currentLevelIdx];
+      const fullDeck = buildShuffledDeck();
 
-      modalNumber.textContent = `第 ${index + 1} 題`;
-      modalSvgContainer.innerHTML = item.svg;
-      hintText.textContent = item.hint;
-      hintText.classList.add('hidden');
-      hintToggleBtn.textContent = '💡 顯示提示';
-      feedbackText.classList.add('hidden');
-      feedbackText.textContent = '';
+      score = 0;
+      combo = 0;
+      collectedCount = 0;
+      historyStack = [];
+      isLocked = false;
+      powerUps = {
+        joker: lvl.jokers,
+        hint: lvl.hints,
+        shuffle: lvl.shuffles,
+        undo: lvl.undos
+      };
 
-      if (alreadyRevealed) {
-        showAnswerState(item, false);
-      } else {
-        modalPrompt.textContent = '這是什麼？';
-        questionMarks.classList.remove('hidden');
-        modalSvgContainer.className = 'w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center is-silhouette';
-        hintSection.classList.remove('hidden');
-        quizSection.classList.remove('hidden');
-        answerSection.classList.add('hidden');
+      // Assign tableau slots
+      tableau = lvl.slots.map((s, i) => ({
+        id: i,
+        col: s.col,
+        row: s.row,
+        card: fullDeck.pop(),
+        removed: false,
+        faceUp: false
+      }));
 
-        // Render 4 choices
-        optionsGrid.innerHTML = '';
-        const choices = buildOptions(item);
-        choices.forEach(choice => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'bg-[#FFF9F0] hover:bg-amber-100 border-2 border-[#D4AF37] text-[#5c3a21] font-bold py-2.5 px-3 rounded-2xl text-base sm:text-lg shadow-sm transition active:scale-95';
-          btn.textContent = choice.name;
-          btn.addEventListener('click', () => handleChoice(choice, item, btn));
-          optionsGrid.appendChild(btn);
-        });
-      }
+      // Remaining deck + active card
+      activeCard = fullDeck.pop();
+      drawDeck = fullDeck.slice(0, Math.max(18, Math.min(26, fullDeck.length)));
 
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      // Determine initial face-up cards (uncovered)
+      updateFaceUpStates();
+
+      // Update UI
+      levelDisplay.textContent = currentLevelIdx + 1;
+      hideModals();
+      renderAll();
     }
 
-    function handleChoice(choice, correctItem, btn) {
-      if (choice.id === correctItem.id) {
-        showAnswerState(correctItem, true);
-      } else {
-        playWrong();
-        btn.classList.remove('bg-[#FFF9F0]', 'border-[#D4AF37]', 'hover:bg-amber-100');
-        btn.classList.add('bg-red-100', 'border-red-400', 'text-red-700', 'opacity-70');
-        btn.disabled = true;
-        feedbackText.textContent = `再試試看喔！不是「${choice.name}」。`;
-        feedbackText.classList.remove('hidden');
-      }
+    // Check if card A is blocked by any unremoved card on a lower row
+    function isCardBlocked(item) {
+      if (item.removed) return true;
+      return tableau.some(other => {
+        if (other.removed || other.id === item.id) return false;
+        const lowerRow = other.row > item.row + 0.1;
+        const horizontalOverlap = Math.abs(other.col - item.col) < 0.92;
+        return lowerRow && horizontalOverlap;
+      });
     }
 
-    function showAnswerState(item, celebrate) {
-      revealedIds.add(item.id);
-      modalPrompt.textContent = celebrate ? '答對啦！答案是：' : '答案揭曉：';
-      questionMarks.classList.add('hidden');
-      modalSvgContainer.className = 'w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center is-revealed';
-      hintSection.classList.add('hidden');
-      quizSection.classList.add('hidden');
-
-      answerName.textContent = item.name;
-      answerFact.textContent = item.fact;
-      answerSection.classList.remove('hidden');
-      answerSection.classList.add('flex');
-
-      // Update next button text
-      const nextIndex = (currentItemIndex + 1) % CHRISTMAS_ITEMS.length;
-      if (revealedIds.size === CHRISTMAS_ITEMS.length) {
-        nextQuestionBtn.textContent = '查看成果 🎉';
-      } else {
-        nextQuestionBtn.textContent = '下一題 →';
-      }
-
-      renderGrid();
-
-      if (celebrate) {
-        playChime();
-        launchConfetti();
-      }
+    function updateFaceUpStates() {
+      let flippedAny = false;
+      tableau.forEach(item => {
+        if (!item.removed && !isCardBlocked(item)) {
+          if (!item.faceUp) {
+            item.faceUp = true;
+            flippedAny = true;
+          }
+        }
+      });
+      return flippedAny;
     }
 
-    function closeModal() {
-      playPop();
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function canMatch(cardA, cardB) {
+      if (!cardA || !cardB) return false;
+      if (cardA.isJoker || cardB.isJoker) return true;
+      const diff = Math.abs(cardA.value - cardB.value);
+      return diff === 1 || diff === 12; // Wraps K (13) <-> A (1)
+    }
+
+    // Save snapshot for Undo
+    function pushHistory() {
+      historyStack.push({
+        tableau: tableau.map(t => ({ ...t, card: { ...t.card } })),
+        drawDeck: drawDeck.map(c => ({ ...c })),
+        activeCard: { ...activeCard },
+        score,
+        combo,
+        collectedCount
+      });
+      if (historyStack.length > 10) historyStack.shift();
     }
 
     // =========================================================
-    // 7. Event Listeners
+    // 6. Rendering
     // =========================================================
-    modalCloseBtn.addEventListener('click', closeModal);
-    backHomeBtn.addEventListener('click', closeModal);
+    function renderAll() {
+      renderTableau();
+      renderBottomPiles();
+      renderHUD();
+    }
 
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
+    function renderTableau() {
+      tableauBoard.innerHTML = '';
+      const wrapW = tableauBoard.clientWidth || 380;
+      const cardW = window.innerWidth >= 400 ? 62 : 56;
+      const cardH = window.innerWidth >= 400 ? 84 : 76;
+      const stepX = Math.min(cardW + 6, (wrapW - cardW - 12) / 4.2);
+      const stepY = 58;
+      const centerX = wrapW / 2;
 
-    hintToggleBtn.addEventListener('click', () => {
-      playPop();
-      const isHidden = hintText.classList.contains('hidden');
-      if (isHidden) {
-        hintText.classList.remove('hidden');
-        hintToggleBtn.textContent = '🙈 隱藏提示';
+      tableau.forEach(item => {
+        if (item.removed) return;
+        const blocked = isCardBlocked(item);
+        const playable = !blocked && canMatch(item.card, activeCard);
+
+        const el = document.createElement('div');
+        el.id = `tcard-${item.id}`;
+        el.className = `sol-card ${blocked ? 'blocked' : ''} ${playable ? 'playable' : ''}`;
+        el.style.left = `${centerX + item.col * stepX - cardW / 2}px`;
+        el.style.top = `${18 + item.row * stepY}px`;
+        el.style.zIndex = Math.round(item.row * 10 + 1);
+
+        if (item.faceUp) {
+          el.innerHTML = createCardFaceHTML(item.card);
+        } else {
+          el.innerHTML = `<div class="card-back">${getCardBackSVG()}</div>`;
+        }
+
+        if (!blocked) {
+          el.addEventListener('click', () => handleTableauClick(item, el));
+        }
+
+        tableauBoard.appendChild(el);
+      });
+    }
+
+    function renderBottomPiles() {
+      // Joker Wild Pile
+      jokerPileBtn.innerHTML = `<div class="card-face joker">${getJokerSVG()}</div>`;
+      jokerPileBtn.style.opacity = powerUps.joker > 0 ? '1' : '0.45';
+      jokerCountBadge.textContent = powerUps.joker;
+
+      // Draw Pile
+      deckCountDisplay.textContent = drawDeck.length;
+      if (drawDeck.length > 0) {
+        drawPileBtn.innerHTML = `<div class="card-back shadow-lg">${getCardBackSVG()}</div>`;
+        drawPileBtn.style.opacity = '1';
       } else {
-        hintText.classList.add('hidden');
-        hintToggleBtn.textContent = '💡 顯示提示';
+        drawPileBtn.innerHTML = `<div class="w-full h-full rounded-xl border-2 border-dashed border-sky-300/60 flex items-center justify-center text-sky-200 text-xs font-bold">空</div>`;
+        drawPileBtn.style.opacity = '0.7';
       }
-    });
 
-    revealBtn.addEventListener('click', () => {
-      if (currentItemIndex !== null) {
-        showAnswerState(CHRISTMAS_ITEMS[currentItemIndex], true);
-      }
-    });
+      // Active Card
+      activeCardSlot.innerHTML = createCardFaceHTML(activeCard);
+    }
 
-    nextQuestionBtn.addEventListener('click', () => {
-      playPop();
-      if (revealedIds.size === CHRISTMAS_ITEMS.length) {
-        closeModal();
-        return;
+    function renderHUD() {
+      scoreDisplay.textContent = String(score).padStart(5, '0');
+      const target = LEVELS[currentLevelIdx].targetScore;
+      const pct = Math.min(100, Math.round((score / target) * 100));
+      progressBarFill.style.width = `${pct}%`;
+
+      // Progress stars
+      const s1 = document.getElementById('p-star-1');
+      const s2 = document.getElementById('p-star-2');
+      const s3 = document.getElementById('p-star-3');
+      [
+        { el: s1, th: 33 },
+        { el: s2, th: 66 },
+        { el: s3, th: 100 }
+      ].forEach(st => {
+        if (pct >= st.th) {
+          st.el.className = 'text-base text-[#ffcf33] drop-shadow-sm scale-110 transition-all';
+        } else {
+          st.el.className = 'text-sm text-[#4a5d88] drop-shadow-sm transition-all';
+        }
+      });
+
+      // Combo badge
+      if (combo >= 2) {
+        comboBadge.textContent = `🔥 連擊 x${combo}！`;
+        comboBadge.classList.remove('hidden');
+      } else {
+        comboBadge.classList.add('hidden');
       }
-      // Find next unrevealed item
-      for (let offset = 1; offset <= CHRISTMAS_ITEMS.length; offset++) {
-        const nextIdx = (currentItemIndex + offset) % CHRISTMAS_ITEMS.length;
-        if (!revealedIds.has(CHRISTMAS_ITEMS[nextIdx].id)) {
-          openModal(nextIdx);
-          return;
+
+      // Power-up badges & states
+      badgeJoker.textContent = powerUps.joker;
+      badgeHint.textContent = powerUps.hint;
+      badgeShuffle.textContent = powerUps.shuffle;
+      badgeUndo.textContent = `x${powerUps.undo}`;
+
+      btnPowerJoker.disabled = powerUps.joker <= 0 || isLocked;
+      btnPowerHint.disabled = powerUps.hint <= 0 || isLocked;
+      btnPowerShuffle.disabled = powerUps.shuffle <= 0 || isLocked;
+      btnPowerUndo.disabled = powerUps.undo <= 0 || historyStack.length === 0 || isLocked;
+
+      // Update top collection slots visual
+      const gifts = ['🎁', '🎄', '🔔', '⭐', '🎅'];
+      const slotEls = collectionSlotsEl.children;
+      const litCount = Math.min(5, Math.floor(collectedCount / 2));
+      for (let i = 0; i < 5; i++) {
+        if (i < litCount) {
+          slotEls[i].textContent = gifts[i];
+          slotEls[i].classList.remove('opacity-60');
+          slotEls[i].classList.add('opacity-100');
+        } else if (i === 0) {
+          slotEls[i].textContent = '🎁';
+          slotEls[i].classList.add('opacity-90');
+        } else {
+          slotEls[i].textContent = '';
+          slotEls[i].classList.add('opacity-60');
         }
       }
-      closeModal();
-    });
+    }
 
-    resetBtn.addEventListener('click', () => {
-      playPop();
-      revealedIds.clear();
-      renderGrid();
-    });
+    function showScorePopup(x, y, text) {
+      const pop = document.createElement('div');
+      pop.className = 'score-pop text-lg';
+      pop.textContent = text;
+      pop.style.left = `${x}px`;
+      pop.style.top = `${y}px`;
+      tableauBoard.appendChild(pop);
+      setTimeout(() => pop.remove(), 920);
+    }
 
-    soundToggleBtn.addEventListener('click', () => {
+    // =========================================================
+    // 7. Gameplay Actions
+    // =========================================================
+    function handleTableauClick(item, el) {
+      if (isLocked || item.removed || isCardBlocked(item)) return;
+
+      if (!canMatch(item.card, activeCard)) {
+        sfxWrong();
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+        return;
+      }
+
+      pushHistory();
+      isLocked = true;
+      combo += 1;
+      collectedCount += 1;
+      const pts = 100 * combo;
+      score += pts;
+
+      sfxMatch(combo);
+
+      // Show floating popup at card location
+      const rectLeft = parseFloat(el.style.left) + 30;
+      const rectTop = parseFloat(el.style.top) + 10;
+      showScorePopup(rectLeft, rectTop, `+${pts}`);
+
+      el.classList.add('flying-out');
+
+      setTimeout(() => {
+        item.removed = true;
+        activeCard = item.card;
+        if (updateFaceUpStates()) sfxFlip();
+        isLocked = false;
+        renderAll();
+        checkGameStatus();
+      }, 240);
+    }
+
+    function handleDrawCard() {
+      if (isLocked || drawDeck.length === 0) {
+        if (drawDeck.length === 0) sfxWrong();
+        return;
+      }
+      pushHistory();
+      combo = 0;
+      activeCard = drawDeck.pop();
+      sfxDraw();
+      renderAll();
+      checkGameStatus();
+    }
+
+    function useJokerPowerUp() {
+      if (isLocked || powerUps.joker <= 0) return;
+      pushHistory();
+      powerUps.joker -= 1;
+      activeCard = { rank: 'JOKER', value: 0, color: 'joker', isJoker: true };
+      sfxJoker();
+      renderAll();
+    }
+
+    function useHintPowerUp() {
+      if (isLocked || powerUps.hint <= 0) return;
+      const playable = tableau.find(item => !item.removed && !isCardBlocked(item) && canMatch(item.card, activeCard));
+      if (!playable) {
+        sfxWrong();
+        drawPileBtn.classList.add('shake');
+        setTimeout(() => drawPileBtn.classList.remove('shake'), 260);
+        return;
+      }
+      powerUps.hint -= 1;
+      sfxFlip();
+      renderHUD();
+      const el = document.getElementById(`tcard-${playable.id}`);
+      if (el) {
+        el.classList.add('hint-glow');
+        setTimeout(() => el.classList.remove('hint-glow'), 2400);
+      }
+    }
+
+    function useShufflePowerUp() {
+      if (isLocked || powerUps.shuffle <= 0) return;
+      const remaining = tableau.filter(t => !t.removed);
+      if (remaining.length <= 1) return;
+      pushHistory();
+      powerUps.shuffle -= 1;
+
+      const cards = remaining.map(t => t.card);
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      remaining.forEach((t, i) => (t.card = cards[i]));
+      sfxFlip();
+      renderAll();
+    }
+
+    function useUndoPowerUp() {
+      if (isLocked || powerUps.undo <= 0 || historyStack.length === 0) return;
+      const prev = historyStack.pop();
+      powerUps.undo -= 1;
+      tableau = prev.tableau;
+      drawDeck = prev.drawDeck;
+      activeCard = prev.activeCard;
+      score = prev.score;
+      combo = prev.combo;
+      collectedCount = prev.collectedCount;
+      sfxDraw();
+      renderAll();
+    }
+
+    function checkGameStatus() {
+      const remaining = tableau.filter(t => !t.removed);
+      if (remaining.length === 0) {
+        // Bonus points for remaining cards in draw deck
+        score += drawDeck.length * 100;
+        renderHUD();
+        sfxWin();
+        showResultModal(true);
+        return;
+      }
+
+      const hasMove = remaining.some(t => !isCardBlocked(t) && canMatch(t.card, activeCard));
+      if (!hasMove && drawDeck.length === 0 && powerUps.joker <= 0) {
+        showResultModal(false);
+      }
+    }
+
+    function showResultModal(isWin) {
+      const title = document.getElementById('result-title');
+      const icon = document.getElementById('result-icon');
+      const subtitle = document.getElementById('result-subtitle');
+      const scoreEl = document.getElementById('result-score');
+      const starsEl = document.getElementById('result-stars');
+      const nextBtn = document.getElementById('btn-next-level');
+
+      scoreEl.textContent = String(score).padStart(5, '0');
+
+      if (isWin) {
+        icon.textContent = '🎉';
+        title.textContent = `關卡 ${currentLevelIdx + 1} 過關！`;
+        subtitle.textContent = '太棒了！你清除了所有聖誕紙牌！';
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = currentLevelIdx < LEVELS.length - 1 ? '下一關 →' : '重新挑戰關卡 1';
+
+        const target = LEVELS[currentLevelIdx].targetScore;
+        const stars = score >= target ? 3 : score >= target * 0.65 ? 2 : 1;
+        starsEl.innerHTML = [1, 2, 3].map(i =>
+          `<span class="${i <= stars ? 'text-[#ffcf33] drop-shadow' : 'text-slate-300'}">★</span>`
+        ).join('');
+      } else {
+        icon.textContent = '❄️';
+        title.textContent = '抽牌用完囉！';
+        subtitle.textContent = '沒關係，再試一次或善用提示與洗牌道具吧！';
+        nextBtn.classList.add('hidden');
+        starsEl.innerHTML = `<span class="text-slate-300">★</span><span class="text-slate-300">★</span><span class="text-slate-300">★</span>`;
+      }
+
+      resultModal.classList.remove('hidden');
+      resultModal.classList.add('flex');
+    }
+
+    function hideModals() {
+      menuModal.classList.add('hidden');
+      menuModal.classList.remove('flex');
+      resultModal.classList.add('hidden');
+      resultModal.classList.remove('flex');
+    }
+
+    // =========================================================
+    // 8. Snowflakes & Event Bindings
+    // =========================================================
+    function initSnow() {
+      const layer = document.getElementById('snow-layer');
+      const glyphs = ['❄', '•', '❅'];
+      for (let i = 0; i < 20; i++) {
+        const f = document.createElement('span');
+        f.className = 'flake';
+        f.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+        f.style.left = `${Math.random() * 100}%`;
+        f.style.fontSize = `${8 + Math.random() * 10}px`;
+        f.style.animationDuration = `${7 + Math.random() * 8}s`;
+        f.style.animationDelay = `${Math.random() * 8}s`;
+        layer.appendChild(f);
+      }
+    }
+
+    // Bind events
+    drawPileBtn.addEventListener('click', handleDrawCard);
+    jokerPileBtn.addEventListener('click', useJokerPowerUp);
+    btnPowerJoker.addEventListener('click', useJokerPowerUp);
+    btnPowerHint.addEventListener('click', useHintPowerUp);
+    btnPowerShuffle.addEventListener('click', useShufflePowerUp);
+    btnPowerUndo.addEventListener('click', useUndoPowerUp);
+
+    document.getElementById('sound-btn').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
-      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
-      soundLabel.textContent = soundEnabled ? '音效：開啟' : '音效：關閉';
-      if (soundEnabled) playPop();
+      e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) sfxFlip();
     });
 
-    window.addEventListener('resize', resizeConfettiCanvas);
+    document.getElementById('btn-menu').addEventListener('click', () => {
+      menuModal.classList.remove('hidden');
+      menuModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-menu').addEventListener('click', hideModals);
+    document.getElementById('btn-restart-level').addEventListener('click', () => startLevel(currentLevelIdx));
+    document.getElementById('btn-replay-level').addEventListener('click', () => startLevel(currentLevelIdx));
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      const next = (currentLevelIdx + 1) % LEVELS.length;
+      startLevel(next);
+    });
 
-    // Initialize on load
+    document.querySelectorAll('.level-select-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        startLevel(Number(btn.dataset.level));
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      renderTableau();
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
-      createSnowflakes();
-      renderGrid();
-      resizeConfettiCanvas();
+      initSnow();
+      startLevel(0);
     });
   </script>
 </body>
