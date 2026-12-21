@@ -1,1 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天喝什麼？｜手搖飲隨機轉盤</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF5EE',
+                        milk: '#F2E7D8',
+                        caramel: '#C87D4B',
+                        'caramel-dark': '#A65D2E',
+                        boba: '#3E2723',
+                        matcha: '#7A9A6B',
+                        berry: '#D96B6B',
+                        taro: '#8E7AB5',
+                        lemon: '#E8B84A',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF5EE;
+            background-image: radial-gradient(#E8D8C4 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #3E2723;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F2E7D8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C87D4B;
+            border-radius: 9999px;
+        }
+
+        /* Wheel Pointer Bounce */
+        @keyframes pointerTick {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            50% { transform: translateX(-50%) rotate(-12deg); }
+        }
+        .pointer-tick {
+            animation: pointerTick 0.15s ease-in-out infinite;
+        }
+
+        /* Result Card Pop-in */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            60% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Button pulse */
+        .spin-btn {
+            box-shadow: 0 6px 0 #8F4D22, 0 12px 20px rgba(200, 125, 75, 0.35);
+            transition: all 0.15s ease;
+        }
+        .spin-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #8F4D22, 0 15px 25px rgba(200, 125, 75, 0.4);
+        }
+        .spin-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #8F4D22, 0 4px 10px rgba(200, 125, 75, 0.3);
+        }
+        .spin-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Filter Chip transition */
+        .chip-active {
+            background-color: #3E2723 !important;
+            color: #FAF5EE !important;
+            border-color: #3E2723 !important;
+            transform: scale(1.03);
+        }
+
+        /* Toast notification */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: slideUp 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-caramel selection:text-white pb-16">
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-milk sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-caramel to-caramel-dark flex items-center justify-center text-white text-xl shadow-sm">
+                    🧋
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight text-boba leading-none">
+                        今天喝什麼？
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-caramel-dark font-medium mt-0.5">
+                        台灣手搖飲選擇困難救星
+                    </p>
+                </div>
+            </div>
+            <button onclick="openModal('manageModal')" class="flex items-center gap-1.5 bg-milk hover:bg-caramel hover:text-white text-boba text-sm font-bold px-3.5 py-2 rounded-full transition-all duration-200 shadow-sm">
+                <i data-lucide="list-plus" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">管理飲料清單</span>
+                <span class="sm:hidden">清單</span>
+                <span id="headerCount" class="bg-white/80 text-boba text-xs px-1.5 py-0.5 rounded-full ml-0.5 font-extrabold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-6 sm:pt-8 space-y-6">
+
+        <!-- Filter Card -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-milk/80 space-y-4">
+            <!-- Categories -->
+            <div>
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-boba/60 flex items-center gap-1">
+                        <i data-lucide="cup-soda" class="w-3.5 h-3.5"></i> 飲料類別
+                    </span>
+                    <span id="filteredCountText" class="text-xs font-bold text-caramel">共 0 種選擇</span>
+                </div>
+                <div id="categoryChips" class="flex flex-wrap gap-2">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Caffeine & Randomizer Options -->
+            <div class="pt-3 border-t border-milk flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-boba/60 flex items-center gap-1 mr-1">
+                        <i data-lucide="zap-off" class="w-3.5 h-3.5"></i> 咖啡因：
+                    </span>
+                    <button onclick="setCaffeineFilter('all')" id="caf-all" class="chip-active px-3 py-1.5 rounded-full text-xs font-bold border border-milk bg-cream text-boba transition-all">
+                        不限
+                    </button>
+                    <button onclick="setCaffeineFilter('none')" id="caf-none" class="px-3 py-1.5 rounded-full text-xs font-bold border border-milk bg-cream text-boba hover:bg-milk transition-all">
+                        🌿 無咖啡因
+                    </button>
+                </div>
+
+                <label class="flex items-center gap-2 cursor-pointer select-none bg-cream px-3 py-1.5 rounded-full border border-milk">
+                    <input type="checkbox" id="randomIceSugarToggle" checked class="w-4 h-4 accent-caramel rounded cursor-pointer">
+                    <span class="text-xs font-bold text-boba">一併隨機推薦甜度＆冰塊</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Main Grid: Wheel + Result & History -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Spinning Wheel -->
+            <section class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-milk/80 flex flex-col items-center relative overflow-hidden">
+                <!-- Decorative background blobs -->
+                <div class="absolute -top-12 -left-12 w-32 h-32 bg-cream rounded-full opacity-70 pointer-events-none"></div>
+                <div class="absolute -bottom-12 -right-12 w-40 h-40 bg-milk/50 rounded-full opacity-70 pointer-events-none"></div>
+
+                <!-- Wheel Container -->
+                <div class="relative w-full max-w-[360px] aspect-square flex items-center justify-center my-2 z-10">
+                    <!-- Pointer Arrow -->
+                    <div id="wheelPointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md pointer-events-none">
+                        <svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 40L3 10C1.5 7 3.5 2 8 2H28C32.5 2 34.5 7 33 10L18 40Z" fill="#3E2723" stroke="#FAF5EE" stroke-width="3"/>
+                            <circle cx="18" cy="11" r="4" fill="#FAF5EE"/>
+                        </svg>
+                    </div>
+
+                    <!-- Canvas Wheel -->
+                    <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
+
+                    <!-- Center Hub Button -->
+                    <button onclick="spinWheel()" id="centerSpinBtn" aria-label="旋轉轉盤" class="absolute w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-caramel shadow-lg flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition-transform z-10">
+                        <span class="text-xl sm:text-2xl leading-none">🧋</span>
+                        <span class="text-[10px] font-black text-caramel-dark mt-0.5 tracking-wider">GO!</span>
+                    </button>
+                </div>
+
+                <!-- Big CTA Button -->
+                <div class="w-full max-w-xs mt-5 z-10">
+                    <button onclick="spinWheel()" id="spinBtn" class="spin-btn w-full py-4 px-6 rounded-2xl bg-gradient-to-b from-caramel to-caramel-dark text-white font-black text-xl tracking-wider flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                        <span>幫我決定！</span>
+                    </button>
+                </div>
+
+                <!-- Empty State Warning -->
+                <p id="emptyFilterWarning" class="hidden text-xs font-bold text-berry mt-3 bg-berry/10 px-3 py-1.5 rounded-full">
+                    ⚠️ 目前篩選條件下沒有符合的飲料，請調整篩選或新增飲料！
+                </p>
+            </section>
+
+            <!-- Right Column: Result Card & History -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Result Card -->
+                <section id="resultSection" class="bg-white rounded-3xl p-6 shadow-sm border border-milk/80 text-center relative overflow-hidden">
+                    <!-- Placeholder before first spin -->
+                    <div id="resultPlaceholder" class="py-8 space-y-3">
+                        <div class="text-5xl animate-bounce">🤔</div>
+                        <h2 class="text-lg font-black text-boba">還在猶豫要喝什麼嗎？</h2>
+                        <p class="text-sm text-boba/60">
+                            選好你想喝的類別，<br>點擊「幫我決定！」讓命運幫你點餐！
+                        </p>
+                    </div>
+
+                    <!-- Actual Result -->
+                    <div id="resultContent" class="hidden space-y-4">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream border border-milk text-xs font-bold text-caramel-dark">
+                            🎉 今天就是它了！
+                        </div>
+
+                        <div>
+                            <div id="resEmoji" class="text-5xl mb-2">🧋</div>
+                            <h2 id="resDrinkName" class="text-3xl font-black text-boba tracking-tight">珍珠奶茶</h2>
+                            <div class="flex items-center justify-center gap-2 mt-2">
+                                <span id="resShopTag" class="px-3 py-1 rounded-full bg-boba text-white text-xs font-bold">50嵐</span>
+                                <span id="resCategoryTag" class="px-3 py-1 rounded-full bg-milk text-boba text-xs font-bold">奶茶/鮮奶</span>
+                            </div>
+                        </div>
+
+                        <!-- Sugar & Ice Badges -->
+                        <div id="resPrefsGrid" class="grid grid-cols-2 gap-3 pt-2">
+                            <div class="bg-cream rounded-2xl p-3 border border-milk">
+                                <div class="text-[11px] font-bold text-boba/50 uppercase">推薦甜度</div>
+                                <div id="resSugar" class="text-lg font-black text-caramel-dark mt-0.5">微糖</div>
+                            </div>
+                            <div class="bg-cream rounded-2xl p-3 border border-milk">
+                                <div class="text-[11px] font-bold text-boba/50 uppercase">推薦冰塊</div>
+                                <div id="resIce" class="text-lg font-black text-matcha mt-0.5">少冰</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="rerollIceSugar()" id="rerollPrefsBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-milk hover:bg-milk/80 text-boba text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 換個甜度冰塊
+                            </button>
+                            <button onclick="copyResult()" class="flex-1 py-2.5 px-3 rounded-xl bg-cream hover:bg-caramel hover:text-white border border-milk text-boba text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製去揪團
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- History Log -->
+                <section class="bg-white rounded-3xl p-5 shadow-sm border border-milk/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-black text-boba flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-4 h-4 text-caramel"></i> 最近抽中紀錄
+                        </h3>
+                        <button onclick="clearHistory()" id="clearHistoryBtn" class="text-[11px] font-bold text-boba/40 hover:text-berry transition hidden">
+                            清除紀錄
+                        </button>
+                    </div>
+                    <ul id="historyList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        <li class="text-xs text-boba/40 text-center py-4">還沒有抽籤紀錄喔～</li>
+                    </ul>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Manage Drinks Modal -->
+    <div id="manageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-boba/40 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-milk flex flex-col max-h-[88vh] overflow-hidden animate-pop-in">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-milk flex items-center justify-between bg-cream/60">
+                <div>
+                    <h2 class="text-lg font-black text-boba">管理我的飲料清單</h2>
+                    <p class="text-xs text-boba/60">新增私房愛店，或暫時關閉不想喝的品項</p>
+                </div>
+                <button onclick="closeModal('manageModal')" class="p-2 rounded-full hover:bg-milk text-boba transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Add New Drink Form -->
+            <form onsubmit="addCustomDrink(event)" class="p-5 border-b border-milk bg-cream/30 space-y-3">
+                <div class="text-xs font-bold text-caramel-dark flex items-center gap-1">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> 新增自訂飲料
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input type="text" id="newDrinkName" required placeholder="飲料名稱（例如：粉粿奶茶）" class="w-full px-3.5 py-2 rounded-xl border border-milk bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-caramel">
+                    <input type="text" id="newDrinkShop" placeholder="店家/品牌（例如：一沐日）" class="w-full px-3.5 py-2 rounded-xl border border-milk bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-caramel">
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 justify-between">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="newDrinkCategory" class="px-3 py-2 rounded-xl border border-milk bg-white text-xs font-bold text-boba focus:outline-none focus:ring-2 focus:ring-caramel">
+                            <option value="奶茶/鮮奶">奶茶/鮮奶</option>
+                            <option value="純茶">純茶</option>
+                            <option value="果茶">果茶</option>
+                            <option value="咖啡">咖啡</option>
+                            <option value="特調/其他">特調/其他</option>
+                        </select>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-boba bg-white px-3 py-2 rounded-xl border border-milk cursor-pointer">
+                            <input type="checkbox" id="newDrinkCaffeineFree" class="accent-matcha w-3.5 h-3.5">
+                            <span>無咖啡因</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-caramel hover:bg-caramel-dark text-white text-xs font-black transition shadow-sm">
+                        + 加入清單
+                    </button>
+                </div>
+            </form>
+
+            <!-- Drink List Body -->
+            <div class="p-5 overflow-y-auto flex-1 space-y-2" id="manageListContainer">
+                <!-- Injected by JS -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3 border-t border-milk bg-cream/60 flex items-center justify-between">
+                <button onclick="resetDefaultDrinks()" class="text-xs font-bold text-boba/50 hover:text-berry transition">
+                    重置回預設清單
+                </button>
+                <button onclick="closeModal('manageModal')" class="px-5 py-2 rounded-xl bg-boba text-white text-xs font-bold hover:bg-boba/90 transition">
+                    完成
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-boba text-white text-xs font-bold px-5 py-3 rounded-full shadow-xl hidden z-50 flex items-center gap-2">
+        <span id="toastMsg">已複製到剪貼簿！</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. Default Data & Constants
+        // ==========================================
+        const CATEGORIES = ['全部', '奶茶/鮮奶', '純茶', '果茶', '咖啡', '特調/其他'];
+        const SUGAR_LEVELS = ['無糖', '一分糖', '微糖', '半糖', '少糖', '全糖'];
+        const ICE_LEVELS = ['溫熱', '去冰', '微冰', '少冰', '正常冰'];
+
+        const WHEEL_COLORS = [
+            '#E8B84A', // lemon
+            '#D96B6B', // berry
+            '#7A9A6B', // matcha
+            '#C87D4B', // caramel
+            '#8E7AB5', // taro
+            '#5B9AA9', // tea blue
+            '#E08E79', // peach
+            '#88B04B', // green tea
+        ];
+
+        const CATEGORY_EMOJIS = {
+            '奶茶/鮮奶': '🧋',
+            '純茶': '🍵',
+            '果茶': '🍊',
+            '咖啡': '☕',
+            '特調/其他': '🥤'
+        };
+
+        const DEFAULT_DRINKS = [
+            { id: 'd1', name: '珍珠奶茶', shop: '50嵐', category: '奶茶/鮮奶', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd2', name: '四季春青茶', shop: '50嵐', category: '純茶', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd3', name: '楊枝甘露', shop: '麻古茶坊', category: '果茶', caffeineFree: true, enabled: true, isCustom: false },
+            { id: 'd4', name: '熟成紅茶', shop: '可不可', category: '純茶', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd5', name: '紅茶拿鐵', shop: '迷客夏', category: '奶茶/鮮奶', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd6', name: '檸檬愛玉', shop: '清心福全', category: '果茶', caffeineFree: true, enabled: true, isCustom: false },
+            { id: 'd7', name: '翡翠檸檬', shop: '50嵐', category: '果茶', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd8', name: '粉粿桂花檸檬', shop: '一沐日', category: '果茶', caffeineFree: true, enabled: true, isCustom: false },
+            { id: 'd9', name: '柳橙綠茶', shop: '大苑子', category: '果茶', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd10', name: '拿鐵咖啡', shop: '路易莎', category: '咖啡', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd11', name: '冬瓜檸檬', shop: '鶴茶樓', category: '特調/其他', caffeineFree: true, enabled: true, isCustom: false },
+            { id: 'd12', name: '黑糖珍珠鮮奶', shop: '珍煮丹', category: '奶茶/鮮奶', caffeineFree: true, enabled: true, isCustom: false },
+            { id: 'd13', name: '輕烏龍', shop: '得正', category: '純茶', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd14', name: '芭樂檸檬', shop: '麻古茶坊', category: '果茶', caffeineFree: true, enabled: true, isCustom: false },
+            { id: 'd15', name: '焙烏龍奶茶', shop: '得正', category: '奶茶/鮮奶', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd16', name: '蕎麥茶', shop: '八曜和茶', category: '純茶', caffeineFree: true, enabled: true, isCustom: false },
+            { id: 'd17', name: '西西里檸檬咖啡', shop: '7-11', category: '咖啡', caffeineFree: false, enabled: true, isCustom: false },
+            { id: 'd18', name: '荔枝歐蕾', shop: '五桐號', category: '特調/其他', caffeineFree: true, enabled: true, isCustom: false }
+        ];
+
+        // ==========================================
+        // 2. Application State
+        // ==========================================
+        let drinks = JSON.parse(localStorage.getItem('boba_drinks')) || [...DEFAULT_DRINKS];
+        let history = JSON.parse(localStorage.getItem('boba_history')) || [];
+        let selectedCategory = '全部';
+        let caffeineFilter = 'all'; // 'all' | 'none'
+
+        // Wheel physics state
+        let currentAngle = 0;
+        let isSpinning = false;
+        let lastResult = null;
+
+        // ==========================================
+        // 3. Initialization
+        // ==========================================
+        function init() {
+            renderCategoryChips();
+            renderHistory();
+            updateCountsAndWheel();
+            lucide.createIcons();
+
+            window.addEventListener('resize', () => {
+                drawWheel();
+            });
+        }
+
+        function saveState() {
+            localStorage.setItem('boba_drinks', JSON.stringify(drinks));
+            localStorage.setItem('boba_history', JSON.stringify(history));
+        }
+
+        function getFilteredDrinks() {
+            return drinks.filter(d => {
+                if (!d.enabled) return false;
+                if (selectedCategory !== '全部' && d.category !== selectedCategory) return false;
+                if (caffeineFilter === 'none' && !d.caffeineFree) return false;
+                return true;
+            });
+        }
+
+        // ==========================================
+        // 4. Filter UI
+        // ==========================================
+        function renderCategoryChips() {
+            const container = document.getElementById('categoryChips');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = selectedCategory === cat;
+                const emoji = CATEGORY_EMOJIS[cat] || '✨';
+                return `
+                    <button onclick="setCategory('${cat}')" class="${isActive ? 'chip-active' : 'bg-cream hover:bg-milk text-boba border-milk'} px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all duration-150">
+                        ${emoji} ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            if (isSpinning) return;
+            selectedCategory = cat;
+            renderCategoryChips();
+            updateCountsAndWheel();
+        }
+
+        function setCaffeineFilter(mode) {
+            if (isSpinning) return;
+            caffeineFilter = mode;
+            document.getElementById('caf-all').classList.toggle('chip-active', mode === 'all');
+            document.getElementById('caf-none').classList.toggle('chip-active', mode === 'none');
+            updateCountsAndWheel();
+        }
+
+        function updateCountsAndWheel() {
+            const enabledTotal = drinks.filter(d => d.enabled).length;
+            const filtered = getFilteredDrinks();
+
+            document.getElementById('headerCount').textContent = enabledTotal;
+            document.getElementById('filteredCountText').textContent = `符合條件：${filtered.length} 種`;
+
+            const spinBtn = document.getElementById('spinBtn');
+            const centerBtn = document.getElementById('centerSpinBtn');
+            const warning = document.getElementById('emptyFilterWarning');
+
+            if (filtered.length === 0) {
+                spinBtn.disabled = true;
+                centerBtn.disabled = true;
+                warning.classList.remove('hidden');
+            } else {
+                spinBtn.disabled = false;
+                centerBtn.disabled = false;
+                warning.classList.add('hidden');
+            }
+
+            drawWheel();
+        }
+
+        // ==========================================
+        // 5. Wheel Rendering & Spinning
+        // ==========================================
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+            const size = parent.clientWidth;
+
+            // High DPI support
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            canvas.style.width = size + 'px';
+            canvas.style.height = size + 'px';
+            ctx.scale(dpr, dpr);
+
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const radius = size / 2 - 4;
+
+            ctx.clearRect(0, 0, size, size);
+
+            const items = getFilteredDrinks();
+            if (items.length === 0) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                ctx.fillStyle = '#F2E7D8';
+                ctx.fill();
+                ctx.fillStyle = '#A65D2E';
+                ctx.font = 'bold 16px "Noto Sans TC"';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('無符合的飲料', centerX, centerY);
+                return;
+            }
+
+            const sliceAngle = (2 * Math.PI) / items.length;
+
+            items.forEach((item, i) => {
+                const startAngle = currentAngle + i * sliceAngle;
+                const endAngle = startAngle + sliceAngle;
+
+                // Slice background
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+                ctx.fill();
+
+                // Slice border
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#FAF5EE';
+                ctx.stroke();
+
+                // Text
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#FFFFFF';
+
+                // Dynamic font size based on item count
+                const fontSize = items.length > 16 ? 11 : items.length > 10 ? 13 : 15;
+                ctx.font = `bold ${fontSize}px "Noto Sans TC", sans-serif`;
+                ctx.shadowColor = 'rgba(0,0,0,0.25)';
+                ctx.shadowBlur = 3;
+
+                // Truncate long names
+                let label = item.name;
+                if (label.length > 7) label = label.slice(0, 6) + '…';
+
+                ctx.fillText(label, radius - 18, 0);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel() {
+            const items = getFilteredDrinks();
+            if (isSpinning || items.length === 0) return;
+
+            isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            const pointer = document.getElementById('wheelPointer');
+            spinBtn.disabled = true;
+            spinBtn.innerHTML = `<i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i> <span>命運旋轉中…</span>`;
+            lucide.createIcons();
+            pointer.classList.add('pointer-tick');
+
+            // Random extra rotation (5 to 8 full spins + random offset)
+            const spinDuration = 4000;
+            const extraSpins = (5 + Math.random() * 3) * 2 * Math.PI;
+            const startAngle = currentAngle;
+            const targetAngle = startAngle + extraSpins;
+            const startTime = performance.now();
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                const eased = easeOutCubic(progress);
+
+                currentAngle = startAngle + (targetAngle - startAngle) * eased;
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    pointer.classList.remove('pointer-tick');
+                    spinBtn.disabled = false;
+                    spinBtn.innerHTML = `<i data-lucide="sparkles" class="w-6 h-6"></i> <span>再抽一次！</span>`;
+                    lucide.createIcons();
+
+                    // Calculate winning slice at pointer (-PI/2 = top center)
+                    const sliceAngle = (2 * Math.PI) / items.length;
+                    const normalizedAngle = (currentAngle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+                    const pointerAngle = (3 * Math.PI / 2 - normalizedAngle + 2 * Math.PI) % (2 * Math.PI);
+                    const winningIndex = Math.floor(pointerAngle / sliceAngle) % items.length;
+
+                    showResult(items[winningIndex]);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // ==========================================
+        // 6. Result & Celebration
+        // ==========================================
+        function showResult(drink) {
+            const useRandomPrefs = document.getElementById('randomIceSugarToggle').checked;
+            const sugar = useRandomPrefs ? SUGAR_LEVELS[Math.floor(Math.random() * SUGAR_LEVELS.length)] : '依個人喜好';
+            const ice = useRandomPrefs ? ICE_LEVELS[Math.floor(Math.random() * ICE_LEVELS.length)] : '依個人喜好';
+
+            lastResult = { ...drink, sugar, ice, time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) };
+
+            document.getElementById('resultPlaceholder').classList.add('hidden');
+            const content = document.getElementById('resultContent');
+            content.classList.remove('hidden');
+            content.classList.remove('animate-pop-in');
+            void content.offsetWidth; // force reflow
+            content.classList.add('animate-pop-in');
+
+            document.getElementById('resEmoji').textContent = CATEGORY_EMOJIS[drink.category] || '🧋';
+            document.getElementById('resDrinkName').textContent = drink.name;
+            document.getElementById('resShopTag').textContent = drink.shop || '推薦店家';
+            document.getElementById('resCategoryTag').textContent = drink.category;
+            document.getElementById('resSugar').textContent = sugar;
+            document.getElementById('resIce').textContent = ice;
+
+            // Add to history (keep last 10)
+            history.unshift(lastResult);
+            if (history.length > 10) history.pop();
+            saveState();
+            renderHistory();
+
+            // Confetti burst!
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#C87D4B', '#E8B84A', '#7A9A6B', '#D96B6B', '#8E7AB5']
+            });
+        }
+
+        function rerollIceSugar() {
+            if (!lastResult) return;
+            const sugar = SUGAR_LEVELS[Math.floor(Math.random() * SUGAR_LEVELS.length)];
+            const ice = ICE_LEVELS[Math.floor(Math.random() * ICE_LEVELS.length)];
+            lastResult.sugar = sugar;
+            lastResult.ice = ice;
+            document.getElementById('resSugar').textContent = sugar;
+            document.getElementById('resIce').textContent = ice;
+            showToast(`已更換為：${sugar}・${ice}`);
+        }
+
+        function copyResult() {
+            if (!lastResult) return;
+            const text = `今天喝什麼？轉盤幫我決定：\n【${lastResult.shop}】${lastResult.name}（${lastResult.sugar} / ${lastResult.ice}）🧋`;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製！快去揪同事朋友一起訂飲料吧 🎉');
+            } catch (e) {
+                showToast('複製失敗，請手動複製');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // 7. History Log
+        // ==========================================
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const clearBtn = document.getElementById('clearHistoryBtn');
+
+            if (history.length === 0) {
+                clearBtn.classList.add('hidden');
+                list.innerHTML = `<li class="text-xs text-boba/40 text-center py-4">還沒有抽籤紀錄喔～</li>`;
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            list.innerHTML = history.map(item => `
+                <li class="flex items-center justify-between bg-cream/70 px-3.5 py-2.5 rounded-2xl border border-milk/60">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-lg shrink-0">${CATEGORY_EMOJIS[item.category] || '🧋'}</span>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-boba truncate">${item.name}</div>
+                            <div class="text-[11px] text-boba/60 truncate">
+                                ${item.shop || '推薦'}・${item.sugar}・${item.ice}
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold text-boba/40 shrink-0 ml-2">${item.time}</span>
+                </li>
+            `).join('');
+        }
+
+        function clearHistory() {
+            history = [];
+            saveState();
+            renderHistory();
+            showToast('已清除歷史紀錄');
+        }
+
+        // ==========================================
+        // 8. Custom Drink Management Modal
+        // ==========================================
+        function openModal(id) {
+            renderManageList();
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            updateCountsAndWheel();
+        }
+
+        function renderManageList() {
+            const container = document.getElementById('manageListContainer');
+            container.innerHTML = drinks.map(drink => `
+                <div class="flex items-center justify-between p-3 rounded-2xl border ${drink.enabled ? 'bg-white border-milk' : 'bg-cream/50 border-milk/40 opacity-60'} transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <input type="checkbox" ${drink.enabled ? 'checked' : ''} onchange="toggleDrink('${drink.id}')" class="w-4 h-4 accent-caramel cursor-pointer shrink-0">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-sm font-bold text-boba ${!drink.enabled ? 'line-through' : ''}">${drink.name}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-milk text-boba">${drink.shop || '未指定'}</span>
+                                ${drink.caffeineFree ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-matcha/15 text-matcha">無咖啡因</span>' : ''}
+                                ${drink.isCustom ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-caramel/15 text-caramel-dark">自訂</span>' : ''}
+                            </div>
+                            <div class="text-[11px] text-boba/50 mt-0.5">${drink.category}</div>
+                        </div>
+                    </div>
+                    <button onclick="deleteDrink('${drink.id}')" title="刪除" class="p-2 text-boba/30 hover:text-berry transition shrink-0">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addCustomDrink(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('newDrinkName');
+            const shopInput = document.getElementById('newDrinkShop');
+            const category = document.getElementById('newDrinkCategory').value;
+            const caffeineFree = document.getElementById('newDrinkCaffeineFree').checked;
+
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            const newDrink = {
+                id: 'c_' + Date.now(),
+                name,
+                shop: shopInput.value.trim() || '私房推薦',
+                category,
+                caffeineFree,
+                enabled: true,
+                isCustom: true
+            };
+
+            drinks.unshift(newDrink);
+            saveState();
+            renderManageList();
+            updateCountsAndWheel();
+
+            nameInput.value = '';
+            shopInput.value = '';
+            document.getElementById('newDrinkCaffeineFree').checked = false;
+            showToast(`已新增「${name}」到清單！`);
+        }
+
+        function toggleDrink(id) {
+            const target = drinks.find(d => d.id === id);
+            if (target) {
+                target.enabled = !target.enabled;
+                saveState();
+                renderManageList();
+                updateCountsAndWheel();
+            }
+        }
+
+        function deleteDrink(id) {
+            drinks = drinks.filter(d => d.id !== id);
+            saveState();
+            renderManageList();
+            updateCountsAndWheel();
+            showToast('已移除該品項');
+        }
+
+        function resetDefaultDrinks() {
+            drinks = JSON.parse(JSON.stringify(DEFAULT_DRINKS));
+            saveState();
+            renderManageList();
+            updateCountsAndWheel();
+            showToast('已重置回預設台灣手搖飲清單');
+        }
+
+        // ==========================================
+        // 9. Toast Helper
+        // ==========================================
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden', 'toast-show');
+            void toast.offsetWidth;
+            toast.classList.add('toast-show');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        // Start App
+        window.onload = init;
+    </script>
+</body>
+</html>
