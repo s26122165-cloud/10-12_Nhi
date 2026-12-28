@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>聖誕接龍消消樂</title>
+  <title>快答鴨鴨賽跑</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Fredoka + Noto Sans TC -->
@@ -13,14 +13,15 @@
 
   <style>
     :root {
-      --ice-deep: #0e4a7b;
-      --ice-mid: #16659e;
-      --ice-border: #8ad8f8;
-      --card-pink: #d81b7e;
-      --card-blue: #18579d;
-      --gold: #ffcf33;
-      --wood-light: #d7a86e;
-      --wood-dark: #8c5a2b;
+      --sky-top: #1cb5f5;
+      --sky-bottom: #8ee3ff;
+      --grass-top: #7cd841;
+      --grass-bottom: #4ba920;
+      --pool-top: #19c3f5;
+      --pool-bottom: #0888c4;
+      --wood-light: #d7974f;
+      --wood-mid: #b3702a;
+      --wood-dark: #7a4514;
     }
 
     * {
@@ -33,1201 +34,1054 @@
       font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
       margin: 0;
       padding: 0;
-      background: linear-gradient(180deg, #0b3458 0%, #0e4a7b 100%);
+      background: linear-gradient(180deg, var(--sky-top) 0%, #5fd0ff 28%, #90de52 28%, #4da622 44%, #0b88c2 100%);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
       overflow-x: hidden;
+      color: #2b1d0e;
     }
 
-    /* Main Portrait Game Shell */
-    .game-shell {
-      position: relative;
-      width: 100%;
-      max-width: 460px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background:
-        radial-gradient(circle at 20% 50%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
-        linear-gradient(180deg, #0d4b7a 0%, #0f568b 55%, #0c446e 100%);
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
+    /* Main playful 3D title */
+    .title-3d-yellow {
+      color: #ffdd2e;
+      text-shadow:
+        -3px -3px 0 #7b3200,
+         3px -3px 0 #7b3200,
+        -3px  3px 0 #7b3200,
+         3px  3px 0 #7b3200,
+         0px  6px 0 #5a2200,
+         0px 10px 16px rgba(0, 0, 0, 0.28);
+      -webkit-text-stroke: 2px #d95d00;
+    }
+    .title-3d-green {
+      color: #96f244;
+      text-shadow:
+        -3px -3px 0 #1f5c0d,
+         3px -3px 0 #1f5c0d,
+        -3px  3px 0 #1f5c0d,
+         3px  3px 0 #1f5c0d,
+         0px  6px 0 #154007,
+         0px 10px 16px rgba(0, 0, 0, 0.28);
+      -webkit-text-stroke: 2px #369918;
     }
 
-    /* Subtle frosted ice cracks texture on board */
-    .ice-board-bg {
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(140, 220, 255, 0.18), transparent 65%),
-        linear-gradient(180deg, rgba(8, 45, 76, 0.58) 0%, rgba(12, 58, 96, 0.68) 100%);
-      border: 2px solid rgba(138, 216, 248, 0.35);
-      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.32);
+    /* Blue ribbon subtitle */
+    .ribbon-blue {
+      background: linear-gradient(180deg, #2b8dff 0%, #1158c4 100%);
+      box-shadow: 0 4px 10px rgba(0, 40, 110, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+      border: 2px solid #8ac4ff;
     }
 
-    /* Top Snow Header */
-    .snow-header {
-      background: linear-gradient(180deg, #3ea8df 0%, #7fd3f7 52%, #e6f7ff 100%);
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Frosted collection slots */
-    .ice-slot {
-      background: linear-gradient(180deg, rgba(13, 68, 108, 0.85) 0%, rgba(22, 92, 138, 0.9) 100%);
-      border: 2.5px solid #c9f0ff;
+    /* Wooden scoreboard */
+    .wood-board {
+      background: linear-gradient(180deg, #fff5d6 0%, #fce8b2 100%);
+      border: 5px solid var(--wood-mid);
       box-shadow:
-        inset 0 2px 6px rgba(0, 0, 0, 0.4),
-        0 2px 5px rgba(10, 50, 80, 0.35);
-      clip-path: polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%);
+        inset 0 0 0 2px #e6b878,
+        0 6px 0 var(--wood-dark),
+        0 10px 20px rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
     }
 
-    /* Twinkling header lights */
-    .string-light {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      animation: twinkle 1.6s ease-in-out infinite alternate;
-    }
-    @keyframes twinkle {
-      0% { opacity: 0.5; transform: scale(0.9); }
-      100% { opacity: 1; transform: scale(1.25); box-shadow: 0 0 8px currentColor; }
+    /* Wooden dock on left */
+    .wooden-dock {
+      background: repeating-linear-gradient(
+        180deg,
+        #c8843b 0px,
+        #c8843b 22px,
+        #9e5e1f 22px,
+        #9e5e1f 25px
+      );
+      border-right: 4px solid #754212;
+      box-shadow: inset -6px 0 12px rgba(0, 0, 0, 0.22);
     }
 
-    /* Falling Snow */
-    .snow-layer {
+    /* Vibrant swimming pool water with subtle animated ripples */
+    .pool-water {
+      background:
+        radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.28) 0%, transparent 40%),
+        radial-gradient(ellipse at 70% 60%, rgba(255, 255, 255, 0.2) 0%, transparent 45%),
+        linear-gradient(180deg, #1cc6f7 0%, #0ea5e9 50%, #067bb8 100%);
+      position: relative;
+      overflow: hidden;
+      border-top: 6px solid #72d543;
+      border-bottom: 6px solid #045b8a;
+    }
+
+    .water-ripple-layer {
       position: absolute;
       inset: 0;
+      background-image:
+        radial-gradient(circle at 20px 20px, rgba(255, 255, 255, 0.16) 2px, transparent 3px),
+        radial-gradient(circle at 60px 50px, rgba(255, 255, 255, 0.14) 2px, transparent 3px);
+      background-size: 90px 70px;
+      animation: rippleDrift 6s linear infinite;
       pointer-events: none;
-      z-index: 5;
-      overflow: hidden;
-    }
-    .flake {
-      position: absolute;
-      top: -12px;
-      color: rgba(255, 255, 255, 0.8);
-      animation: snowfall linear infinite;
-    }
-    @keyframes snowfall {
-      0% { transform: translateY(0) translateX(0); opacity: 0; }
-      10% { opacity: 0.85; }
-      90% { opacity: 0.8; }
-      100% { transform: translateY(105vh) translateX(22px); opacity: 0; }
     }
 
-    /* Playing Cards */
-    .sol-card {
-      position: absolute;
-      width: 56px;
-      height: 76px;
-      border-radius: 9px;
-      transition:
-        transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-        box-shadow 0.2s ease,
-        opacity 0.22s ease;
-      cursor: pointer;
+    @keyframes rippleDrift {
+      0% { transform: translateX(0) translateY(0); }
+      50% { transform: translateX(-18px) translateY(4px); }
+      100% { transform: translateX(0) translateY(0); }
     }
-    @media (min-width: 400px) {
-      .sol-card {
-        width: 62px;
-        height: 84px;
+
+    /* Floating lane rope (yellow & white segments) */
+    .lane-rope {
+      height: 10px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        90deg,
+        #ffde33 0px,
+        #ffde33 14px,
+        #f97316 14px,
+        #f97316 18px,
+        #ffffff 18px,
+        #ffffff 32px
+      );
+      box-shadow: 0 3px 5px rgba(0, 50, 90, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Lane starting number buttons */
+    .lane-num-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+    }
+    .lane-num-btn:hover {
+      transform: scale(1.1);
+    }
+    .lane-num-btn:active {
+      transform: translateY(2px) scale(0.95);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    /* Duck container & swimming bobbing animation */
+    .duck-runner {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      transition: left 0.55s cubic-bezier(0.34, 1.38, 0.64, 1);
+      z-index: 10;
+      width: 68px;
+      height: 62px;
+    }
+    @media (min-width: 640px) {
+      .duck-runner {
+        width: 82px;
+        height: 74px;
       }
     }
 
-    .card-face {
-      width: 100%;
-      height: 100%;
-      border-radius: 9px;
-      background: linear-gradient(180deg, #ffffff 0%, #f1f6fb 100%);
-      border: 2.5px solid #d4e8f7;
-      box-shadow: 0 4px 10px rgba(4, 24, 44, 0.45), inset 0 0 0 1px #ffffff;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+    .duck-bob {
+      animation: duckBob 1.8s ease-in-out infinite;
+    }
+    @keyframes duckBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2.5deg); }
     }
 
-    .card-face.pink {
-      color: var(--card-pink);
-      border-color: #f3c4dc;
+    /* Wrong answer wobble */
+    .duck-wobble {
+      animation: duckWobble 0.45s ease;
     }
-    .card-face.blue {
-      color: var(--card-blue);
-      border-color: #bfd9f5;
-    }
-    .card-face.joker {
-      background: linear-gradient(180deg, #fffdf5 0%, #fef0c7 100%);
-      border: 2.5px solid #f6b93b;
-    }
-
-    .card-back {
-      width: 100%;
-      height: 100%;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #1b72b5 0%, #0d4b7a 100%);
-      border: 2.5px solid #8ad8f8;
-      box-shadow: 0 4px 8px rgba(4, 24, 44, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+    @keyframes duckWobble {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      20% { transform: translate(-56%, -50%) rotate(-12deg); }
+      40% { transform: translate(-44%, -50%) rotate(12deg); }
+      60% { transform: translate(-54%, -50%) rotate(-8deg); }
+      80% { transform: translate(-46%, -50%) rotate(6deg); }
     }
 
-    .sol-card.blocked {
-      cursor: default;
-    }
-    .sol-card.blocked .card-face {
-      filter: brightness(0.86);
-    }
-
-    .sol-card.playable:hover {
-      transform: translateY(-4px) scale(1.04);
-      box-shadow: 0 8px 18px rgba(255, 215, 70, 0.45);
-    }
-    .sol-card.playable:active {
-      transform: scale(0.95);
-    }
-
-    .sol-card.hint-glow .card-face {
-      border-color: #ffcf33 !important;
-      box-shadow: 0 0 18px rgba(255, 207, 51, 0.95), 0 0 6px #ffffff;
-      animation: hintPulse 0.8s ease-in-out infinite alternate;
-    }
-    @keyframes hintPulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.07); }
-    }
-
-    /* Removing animation */
-    .sol-card.flying-out {
+    /* Water splash particles */
+    .splash-drop {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
       pointer-events: none;
-      opacity: 0;
-      transform: translateY(140px) scale(0.6) rotate(12deg) !important;
-      transition: all 0.28s ease-in;
+      z-index: 15;
+      animation: splashBurst 0.55s ease-out forwards;
+    }
+    @keyframes splashBurst {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
     }
 
-    /* Wooden bottom power-up buttons */
-    .wood-btn {
-      background: linear-gradient(180deg, #e0b379 0%, #b87f42 60%, #99642c 100%);
-      border: 2.5px solid #f4d39c;
-      border-bottom-width: 4px;
-      border-bottom-color: #6b4118;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-      transition: transform 0.14s ease, filter 0.14s ease;
-      position: relative;
+    /* Fluffy clouds */
+    .cloud-drift {
+      animation: cloudMove 28s linear infinite;
     }
-    .wood-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
-    }
-    .wood-btn:active:not(:disabled) {
-      transform: translateY(1px) scale(0.96);
-    }
-    .wood-btn:disabled {
-      filter: grayscale(0.7) brightness(0.75);
-      cursor: not-allowed;
+    @keyframes cloudMove {
+      0% { transform: translateX(-10vw); }
+      100% { transform: translateX(110vw); }
     }
 
-    .gold-menu-btn {
-      background: linear-gradient(180deg, #ffe566 0%, #f5b400 75%, #c98600 100%);
-      border: 2.5px solid #fff3b0;
-      border-bottom-width: 4px;
-      border-bottom-color: #9e6500;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-      transition: transform 0.14s ease;
-    }
-    .gold-menu-btn:active {
-      transform: scale(0.94);
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
     }
 
-    /* Floating score popup */
-    .score-pop {
+    /* Finish island checkered flag wave */
+    .flag-wave {
+      transform-origin: left center;
+      animation: waveFlag 2s ease-in-out infinite;
+    }
+    @keyframes waveFlag {
+      0%, 100% { transform: skewY(0deg) scaleX(1); }
+      50% { transform: skewY(-5deg) scaleX(0.95); }
+    }
+
+    /* Floating +30 popup */
+    .pts-pop {
       position: absolute;
       font-weight: 900;
-      color: #ffea5a;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      font-size: 1.1rem;
+      color: #fff24d;
+      text-shadow: 0 2px 0 #7b3200, 0 4px 8px rgba(0,0,0,0.4);
       pointer-events: none;
-      z-index: 40;
-      animation: floatUp 0.9s ease-out forwards;
+      z-index: 25;
+      animation: ptsFloat 0.9s ease-out forwards;
     }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
-      30% { transform: translate(-50%, -18px) scale(1.2); }
-      100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
-    }
-
-    /* Shake animation for invalid card tap */
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-    .shake {
-      animation: shakeX 0.25s ease;
-    }
-
-    /* Static pile card styling */
-    .pile-card {
-      position: relative;
-      width: 64px;
-      height: 86px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: transform 0.18s ease;
-    }
-    .pile-card:active {
-      transform: scale(0.94);
+    @keyframes ptsFloat {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      35% { transform: translate(-50%, -24px) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -50px) scale(1); }
     }
   </style>
 </head>
-<body>
-  <div class="game-shell">
-    <!-- Subtle Falling Snowflakes -->
-    <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
+<body class="relative flex flex-col items-center">
+  <!-- Confetti Layer -->
+  <canvas id="confetti-canvas"></canvas>
 
-    <!-- ============ 1. WINTER WONDERLAND HEADER ============ -->
-    <header class="snow-header px-3 pt-2 pb-1 z-10 border-b-4 border-white shadow-md">
-      <!-- Twinkling string lights -->
-      <div class="flex justify-around items-center px-2 mb-1 opacity-90" aria-hidden="true">
-        <span class="string-light bg-yellow-300 text-yellow-300" style="animation-delay:0s"></span>
-        <span class="string-light bg-red-400 text-red-400" style="animation-delay:0.3s"></span>
-        <span class="string-light bg-emerald-300 text-emerald-300" style="animation-delay:0.6s"></span>
-        <span class="string-light bg-amber-300 text-amber-300" style="animation-delay:0.9s"></span>
-        <span class="string-light bg-pink-400 text-pink-400" style="animation-delay:1.2s"></span>
-        <span class="string-light bg-yellow-200 text-yellow-200" style="animation-delay:0.5s"></span>
+  <!-- Fluffy Sky Clouds -->
+  <div class="fixed top-0 left-0 w-full h-36 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <svg class="absolute top-3 w-28 opacity-90 cloud-drift" style="animation-duration: 34s;" viewBox="0 0 120 60">
+      <path d="M25 50 H95 A18 18 0 0 0 92 15 A24 24 0 0 0 48 12 A20 20 0 0 0 20 28 A14 14 0 0 0 25 50 Z" fill="#ffffff"/>
+    </svg>
+    <svg class="absolute top-12 w-24 opacity-80 cloud-drift" style="animation-duration: 42s; animation-delay: -18s;" viewBox="0 0 120 60">
+      <path d="M25 50 H95 A18 18 0 0 0 92 15 A24 24 0 0 0 48 12 A20 20 0 0 0 20 28 A14 14 0 0 0 25 50 Z" fill="#ffffff"/>
+    </svg>
+  </div>
+
+  <!-- Main App Container -->
+  <div class="relative z-10 w-full max-w-6xl px-2 sm:px-4 pt-2 pb-6 flex flex-col gap-3">
+
+    <!-- ============ 1. TOP BAR: CONTROLS + TITLE + SCOREBOARD ============ -->
+    <header class="w-full flex flex-col md:flex-row items-center justify-between gap-3 pt-1">
+      <!-- Left: Utility Controls -->
+      <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 md:w-1/4">
+        <button id="mode-toggle-btn" type="button"
+          class="bg-white/95 hover:bg-amber-50 border-2 border-[#1158c4] text-[#1158c4] font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-md transition active:scale-95">
+          🎮 模式：快答競賽
+        </button>
+        <button id="sound-toggle-btn" type="button"
+          class="bg-white/95 hover:bg-amber-50 border-2 border-[#4ba920] text-[#2f7d0e] font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-md transition active:scale-95">
+          🔊 音效：開
+        </button>
+        <button id="reset-game-btn" type="button"
+          class="bg-[#e11d48] hover:bg-[#be123c] text-white font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-md border-2 border-white transition active:scale-95">
+          ↺ 重新比賽
+        </button>
       </div>
 
-      <!-- Top Row: 5 Collection Slots + Level Badge & Mute -->
-      <div class="flex items-start justify-between gap-1.5 relative z-10">
-        <!-- 5 Frosted Ice Collection Slots -->
-        <div id="collection-slots" class="flex items-center gap-1.5">
-          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-90">🎁</div>
-          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-60"></div>
-          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-60"></div>
-          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-60"></div>
-          <div class="ice-slot w-11 h-11 flex items-center justify-center text-lg opacity-60"></div>
-        </div>
-
-        <!-- Level Badge & Sound Toggle -->
-        <div class="flex flex-col items-end gap-1">
-          <div class="bg-white/90 border-2 border-sky-300 rounded-xl px-2.5 py-0.5 text-center shadow-sm">
-            <div class="text-[10px] font-bold text-sky-700 leading-none">關卡</div>
-            <div id="level-display" class="text-lg font-black text-[#0e4a7b] leading-tight">1</div>
-          </div>
-          <button id="sound-btn" type="button" aria-label="切換音效"
-            class="bg-white/85 hover:bg-white border border-sky-300 rounded-full w-7 h-7 flex items-center justify-center text-sm shadow-sm active:scale-90 transition">
-            🔊
-          </button>
+      <!-- Center: 3D Cartoon Title Banner -->
+      <div class="text-center flex flex-col items-center md:w-2/4">
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-wide leading-none select-none flex items-center gap-2">
+          <span class="title-3d-yellow">快答</span>
+          <span class="title-3d-green">鴨鴨賽跑</span>
+        </h1>
+        <div class="ribbon-blue mt-2 px-5 py-1 rounded-full text-white font-black text-sm sm:text-base tracking-wider">
+          快速答題・鴨鴨衝終點！
         </div>
       </div>
 
-      <!-- Distant Snowy Village + Cute Santa SVG -->
-      <div class="relative h-16 mt-1 flex items-end justify-between">
-        <!-- Snowy hills & cottages SVG -->
-        <svg viewBox="0 0 260 65" class="w-3/4 h-full" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
-          <path d="M0 45 Q55 24 115 44 T260 38 L260 65 L0 65 Z" fill="#dff4ff" />
-          <path d="M0 52 Q80 38 175 52 T260 46 L260 65 L0 65 Z" fill="#ffffff" />
-          <!-- Pine Trees -->
-          <polygon points="18,46 8,62 28,62" fill="#2e8b57" />
-          <polygon points="18,36 10,50 26,50" fill="#3cb371" />
-          <polygon points="36,48 28,62 44,62" fill="#227044" />
-          <polygon points="36,40 29,52 43,52" fill="#2e8b57" />
-          <!-- Little Snowy House 1 -->
-          <rect x="86" y="42" width="18" height="14" fill="#89c4e1" />
-          <polygon points="82,43 95,31 108,43" fill="#ffffff" />
-          <rect x="92" y="48" width="5" height="6" fill="#ffcf33" />
-          <!-- Little Snowy House 2 -->
-          <rect x="148" y="39" width="22" height="17" fill="#6fb1d6" />
-          <polygon points="144,40 159,26 174,40" fill="#ffffff" />
-          <rect x="155" y="44" width="6" height="6" fill="#ffcf33" />
-        </svg>
-
-        <!-- Cute SVG Santa Claus holding a blue/gold gift box -->
-        <div class="w-24 h-24 -mb-2 -mr-1 relative z-10 pointer-events-none" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
-            <!-- Body -->
-            <ellipse cx="60" cy="84" rx="34" ry="28" fill="#d92638" />
-            <ellipse cx="60" cy="90" rx="22" ry="18" fill="#b91c2c" />
-            <!-- White fur trim -->
-            <rect x="30" y="96" width="60" height="8" rx="4" fill="#ffffff" />
-            <!-- Head -->
-            <circle cx="60" cy="48" r="22" fill="#ffd6b8" />
-            <!-- Beard -->
-            <path d="M36 52 Q38 82 60 82 Q82 82 84 52 Q72 62 60 58 Q48 62 36 52 Z" fill="#ffffff" />
-            <!-- Eyes & Cheeks -->
-            <circle cx="52" cy="46" r="2.8" fill="#1e293b" />
-            <circle cx="68" cy="46" r="2.8" fill="#1e293b" />
-            <circle cx="47" cy="52" r="3.5" fill="#fda4af" opacity="0.7" />
-            <circle cx="73" cy="52" r="3.5" fill="#fda4af" opacity="0.7" />
-            <!-- Nose -->
-            <circle cx="60" cy="51" r="4" fill="#f43f5e" />
-            <!-- Hat -->
-            <path d="M36 38 Q56 10 84 36 Z" fill="#d92638" />
-            <rect x="34" y="34" width="52" height="9" rx="4.5" fill="#ffffff" />
-            <circle cx="84" cy="36" r="6" fill="#ffffff" />
-            <!-- Gift Box (Blue & Gold) -->
-            <rect x="44" y="72" width="32" height="28" rx="4" fill="#1e88e5" stroke="#ffffff" stroke-width="1.5" />
-            <rect x="57" y="72" width="6" height="28" fill="#ffcf33" />
-            <rect x="44" y="83" width="32" height="6" fill="#ffcf33" />
-            <path d="M60 72 Q50 61 55 70 Z" fill="#ffcf33" />
-            <path d="M60 72 Q70 61 65 70 Z" fill="#ffcf33" />
-            <!-- Hands holding gift -->
-            <circle cx="42" cy="84" r="6" fill="#ffd6b8" />
-            <circle cx="78" cy="84" r="6" fill="#ffd6b8" />
-          </svg>
+      <!-- Right: Live Wooden Scoreboard ("計分板") -->
+      <aside class="wood-board p-2.5 w-full max-w-[240px] md:w-1/4">
+        <div class="text-center font-black text-[#7a4514] text-sm border-b-2 border-[#d7974f] pb-1 mb-1.5 tracking-wider">
+          🏆 計分板
         </div>
-      </div>
+        <div id="scoreboard-list" class="flex flex-col gap-1 text-xs sm:text-sm font-black">
+          <!-- Dynamically updated by JS -->
+        </div>
+      </aside>
     </header>
 
-    <!-- ============ 2. PROGRESS BAR & SCORE ROW ============ -->
-    <div class="bg-[#e6f7ff] px-3 py-2 flex items-center justify-between gap-3 border-b-4 border-[#9be0fb] z-10 shadow-sm">
-      <!-- 3-Star Progress Bar -->
-      <div class="relative flex-1 h-4 bg-[#8ea6d8] rounded-full p-0.5 shadow-inner">
-        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-[#ffcf33] to-[#ff9f1a] rounded-full transition-all duration-300" style="width: 0%;"></div>
-        <!-- 3 Star Markers -->
-        <div class="absolute inset-0 flex items-center justify-evenly pointer-events-none">
-          <span id="p-star-1" class="text-sm text-[#4a5d88] drop-shadow-sm transition-all">★</span>
-          <span id="p-star-2" class="text-sm text-[#4a5d88] drop-shadow-sm transition-all">★</span>
-          <span id="p-star-3" class="text-sm text-[#4a5d88] drop-shadow-sm transition-all">★</span>
-        </div>
-      </div>
+    <!-- ============ 2. SWIMMING POOL RACE TRACK ============ -->
+    <section class="relative w-full rounded-3xl shadow-2xl border-4 border-[#61bd30] overflow-hidden pool-water flex">
 
-      <!-- Golden Star Score Counter -->
-      <div class="flex items-center gap-1 min-w-[100px] justify-end">
-        <span class="text-2xl leading-none drop-shadow-sm">⭐</span>
-        <span id="score-display" class="text-2xl font-black tracking-wider text-[#263f8c]">00000</span>
-      </div>
-    </div>
-
-    <!-- ============ 3. MAIN ICY GAME BOARD ============ -->
-    <main class="relative flex-1 flex flex-col px-2.5 pt-2.5 pb-2 z-10">
-      <!-- Combo Streak Badge -->
-      <div class="h-6 flex items-center justify-center mb-1">
-        <div id="combo-badge" class="hidden bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-black px-3 py-0.5 rounded-full shadow-md border border-white/80">
-          🔥 連擊 x2！
-        </div>
-      </div>
-
-      <!-- Tableau Card Field -->
-      <div id="tableau-wrap" class="ice-board-bg relative w-full rounded-2xl flex-1 min-h-[300px] overflow-hidden">
-        <div id="tableau-board" class="relative w-full h-full mx-auto"></div>
-      </div>
-
-      <!-- Bottom Piles Control Area inside Board -->
-      <div class="mt-3 mb-1 flex items-center justify-center gap-5 relative z-20">
-        <!-- Left: Joker Wild Card Pile -->
-        <div class="relative flex flex-col items-center">
-          <span id="joker-count-badge"
-            class="absolute -top-2 -left-2 z-20 w-6 h-6 rounded-full bg-[#0e4a7b] border-2 border-white text-white text-xs font-black flex items-center justify-center shadow">
-            1
-          </span>
-          <div id="joker-pile-btn" class="pile-card" title="點擊使用麋鹿萬用牌">
-            <!-- Rendered by JS -->
-          </div>
-          <span class="text-[11px] font-bold text-sky-100 mt-1">萬用牌</span>
-        </div>
-
-        <!-- Center: Draw Pile -->
-        <div class="relative flex flex-col items-center">
-          <div class="bg-[#0e4a7b]/90 border border-sky-300 text-white text-xs font-black px-2.5 py-0.5 rounded-full mb-1 shadow">
-            <span id="deck-count-display">20</span>
-          </div>
-          <div id="draw-pile-btn" class="pile-card -mt-1" title="點擊抽牌">
-            <!-- Card Back rendered by JS -->
-          </div>
-          <span class="text-[11px] font-bold text-sky-100 mt-1">抽牌堆</span>
-        </div>
-
-        <!-- Right: Active Waste Card -->
-        <div class="relative flex flex-col items-center">
-          <div id="active-card-slot" class="pile-card cursor-default">
-            <!-- Rendered by JS -->
-          </div>
-          <span class="text-[11px] font-bold text-amber-200 mt-1">目前牌面</span>
-        </div>
-      </div>
-    </main>
-
-    <!-- ============ 4. BOTTOM WOODEN POWER-UP BAR ============ -->
-    <footer class="relative z-20 px-2.5 pt-1 pb-3 flex items-center justify-between gap-2 bg-gradient-to-t from-[#082d4d] to-transparent">
-      <!-- 1. Menu / Restart -->
-      <button id="btn-menu" type="button" class="gold-menu-btn w-14 h-14 flex flex-col items-center justify-center text-white">
-        <span class="text-xl leading-none">☰</span>
-        <span class="text-[10px] font-black mt-0.5 text-[#5a3200]">選單</span>
-      </button>
-
-      <!-- 2. Joker Wild Card -->
-      <button id="btn-power-joker" type="button" class="wood-btn flex-1 h-14 flex flex-col items-center justify-center">
-        <span class="text-xl leading-none">🦌</span>
-        <span class="text-[10px] font-bold text-white drop-shadow mt-0.5">萬用牌</span>
-        <span id="badge-joker" class="absolute -top-1.5 -right-1 bg-[#d81b7e] border border-white text-white text-[10px] font-black px-1.5 rounded-full">1</span>
-      </button>
-
-      <!-- 3. Star Hint -->
-      <button id="btn-power-hint" type="button" class="wood-btn flex-1 h-14 flex flex-col items-center justify-center">
-        <span class="text-xl leading-none">⭐</span>
-        <span class="text-[10px] font-bold text-white drop-shadow mt-0.5">提示</span>
-        <span id="badge-hint" class="absolute -top-1.5 -right-1 bg-[#1e88e5] border border-white text-white text-[10px] font-black px-1.5 rounded-full">3</span>
-      </button>
-
-      <!-- 4. Shuffle Board -->
-      <button id="btn-power-shuffle" type="button" class="wood-btn flex-1 h-14 flex flex-col items-center justify-center">
-        <span class="text-xl leading-none">🔀</span>
-        <span class="text-[10px] font-bold text-white drop-shadow mt-0.5">洗牌</span>
-        <span id="badge-shuffle" class="absolute -top-1.5 -right-1 bg-[#2e8b57] border border-white text-white text-[10px] font-black px-1.5 rounded-full">1</span>
-      </button>
-
-      <!-- 5. Undo -->
-      <button id="btn-power-undo" type="button" class="wood-btn flex-1 h-14 flex flex-col items-center justify-center">
-        <span class="text-xl leading-none">↩️</span>
-        <span class="text-[10px] font-bold text-white drop-shadow mt-0.5">復原</span>
-        <span id="badge-undo" class="absolute -top-1.5 -right-1 bg-[#f59e0b] border border-white text-white text-[10px] font-black px-1.5 rounded-full">x2</span>
-      </button>
-    </footer>
-
-    <!-- ============ 5. MENU MODAL ============ -->
-    <div id="menu-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-      <div class="w-full max-w-xs bg-[#f0f9ff] border-4 border-[#8ad8f8] rounded-3xl p-5 text-center shadow-2xl">
-        <h2 class="text-2xl font-black text-[#0e4a7b] mb-3">🎄 遊戲選單</h2>
-        <p class="text-xs font-bold text-sky-700 mb-4">選擇關卡或重新開始目前進度</p>
-
-        <div class="grid grid-cols-3 gap-2 mb-4">
-          <button type="button" data-level="0" class="level-select-btn bg-white hover:bg-sky-100 border-2 border-sky-400 rounded-xl py-2 font-black text-[#0e4a7b]">關卡 1</button>
-          <button type="button" data-level="1" class="level-select-btn bg-white hover:bg-sky-100 border-2 border-sky-400 rounded-xl py-2 font-black text-[#0e4a7b]">關卡 2</button>
-          <button type="button" data-level="2" class="level-select-btn bg-white hover:bg-sky-100 border-2 border-sky-400 rounded-xl py-2 font-black text-[#0e4a7b]">關卡 3</button>
-        </div>
-
-        <button id="btn-restart-level" type="button"
-          class="w-full bg-[#d81b7e] hover:bg-[#b9156a] text-white font-black py-2.5 rounded-full shadow-md mb-2.5 transition">
-          ↺ 重新開始本關
+      <!-- Left Wooden Dock with Numbered Buttons (1-4) -->
+      <div class="wooden-dock w-14 sm:w-20 flex-shrink-0 flex flex-col justify-around items-center py-2 z-20 relative">
+        <button data-lane="0" class="lane-num-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-b from-red-400 to-red-600 border-2 border-white text-white text-xl sm:text-2xl font-black flex flex-col items-center justify-center leading-none" title="按 1 讓黃鴨前進">
+          <span>1</span>
+          <span class="text-[9px] font-bold opacity-90">+1</span>
         </button>
-        <button id="btn-close-menu" type="button"
-          class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 rounded-full transition">
-          繼續遊戲
+        <button data-lane="1" class="lane-num-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-b from-blue-400 to-blue-600 border-2 border-white text-white text-xl sm:text-2xl font-black flex flex-col items-center justify-center leading-none" title="按 2 讓藍鴨前進">
+          <span>2</span>
+          <span class="text-[9px] font-bold opacity-90">+1</span>
+        </button>
+        <button data-lane="2" class="lane-num-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-2 border-white text-white text-xl sm:text-2xl font-black flex flex-col items-center justify-center leading-none" title="按 3 讓綠鴨前進">
+          <span>3</span>
+          <span class="text-[9px] font-bold opacity-90">+1</span>
+        </button>
+        <button data-lane="3" class="lane-num-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-b from-purple-400 to-purple-600 border-2 border-white text-white text-xl sm:text-2xl font-black flex flex-col items-center justify-center leading-none" title="按 4 讓紫鴨前進">
+          <span>4</span>
+          <span class="text-[9px] font-bold opacity-90">+1</span>
         </button>
       </div>
-    </div>
 
-    <!-- ============ 6. WIN / LOSE RESULT MODAL ============ -->
-    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-      <div class="w-full max-w-xs bg-[#f0f9ff] border-4 border-[#ffcf33] rounded-3xl p-6 text-center shadow-2xl">
-        <div id="result-icon" class="text-5xl mb-2">🎉</div>
-        <h2 id="result-title" class="text-2xl font-black text-[#0e4a7b] mb-2">過關成功！</h2>
+      <!-- 4 Swimming Lanes Field -->
+      <div id="race-field" class="relative flex-1 min-h-[290px] sm:min-h-[340px] flex flex-col justify-between py-2">
+        <div class="water-ripple-layer"></div>
 
-        <div id="result-stars" class="flex justify-center gap-2 text-4xl mb-3">
-          <span class="text-slate-300">★</span>
-          <span class="text-slate-300">★</span>
-          <span class="text-slate-300">★</span>
+        <!-- Subtle Vertical Finish Line dashed indicator -->
+        <div class="absolute top-0 bottom-0 right-[12%] sm:right-[10%] border-r-4 border-dashed border-white/75 z-10 pointer-events-none"></div>
+
+        <!-- Lane 1 (Yellow Duck) -->
+        <div class="relative flex-1 flex items-center" id="lane-track-0">
+          <div id="duck-0" class="duck-runner" style="left: 9%;">
+            <div class="duck-bob w-full h-full">
+              <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
+                <!-- Water wake -->
+                <ellipse cx="48" cy="76" rx="34" ry="8" fill="#ffffff" opacity="0.55"/>
+                <!-- Tail -->
+                <path d="M16 52 Q8 44 18 42 L26 52 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                <!-- Body -->
+                <ellipse cx="48" cy="58" rx="30" ry="20" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+                <!-- Wing -->
+                <path d="M34 54 Q52 46 60 58 Q48 70 34 62 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                <!-- Head -->
+                <circle cx="62" cy="34" r="20" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+                <!-- Beak -->
+                <path d="M78 32 Q95 30 92 40 Q84 46 76 41 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                <!-- Red backward cap -->
+                <path d="M44 26 Q62 8 80 24 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                <path d="M44 26 L30 22 Q32 16 46 18 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+                <circle cx="62" cy="14" r="3" fill="#ffffff"/>
+                <!-- Cool Black Sunglasses -->
+                <rect x="58" y="27" width="14" height="9" rx="3" fill="#111827"/>
+                <rect x="73" y="27" width="11" height="8" rx="3" fill="#111827"/>
+                <line x1="72" y1="30" x2="74" y2="30" stroke="#111827" stroke-width="2"/>
+                <line x1="48" y1="30" x2="58" y2="30" stroke="#111827" stroke-width="2.5"/>
+                <line x1="60" y1="29" x2="65" y2="34" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+              </svg>
+            </div>
+          </div>
         </div>
 
-        <p id="result-subtitle" class="text-sm font-bold text-sky-800 mb-3">太棒了！你清除了所有聖誕紙牌！</p>
-        <div class="bg-white rounded-2xl border-2 border-sky-200 py-2 px-4 mb-5">
-          <div class="text-xs font-bold text-sky-600">最終得分</div>
-          <div id="result-score" class="text-3xl font-black text-[#263f8c]">00000</div>
+        <div class="lane-rope mx-1"></div>
+
+        <!-- Lane 2 (Blue Duck) -->
+        <div class="relative flex-1 flex items-center" id="lane-track-1">
+          <div id="duck-1" class="duck-runner" style="left: 9%;">
+            <div class="duck-bob w-full h-full" style="animation-delay: -0.4s;">
+              <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
+                <ellipse cx="48" cy="76" rx="34" ry="8" fill="#ffffff" opacity="0.55"/>
+                <path d="M16 52 Q8 44 18 42 L26 52 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+                <ellipse cx="48" cy="58" rx="30" ry="20" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/>
+                <path d="M34 54 Q52 46 60 58 Q48 70 34 62 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+                <circle cx="62" cy="34" r="20" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/>
+                <path d="M78 32 Q95 30 92 40 Q84 46 76 41 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                <!-- Eyes -->
+                <circle cx="68" cy="31" r="4" fill="#0f172a"/>
+                <circle cx="69.5" cy="29.5" r="1.5" fill="#ffffff"/>
+                <!-- Blue Cap -->
+                <path d="M44 24 Q62 7 80 23 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+                <path d="M76 23 L90 25 Q86 19 76 18 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+                <!-- Red Bow Tie -->
+                <polygon points="64,53 54,47 54,59" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <polygon points="64,53 74,47 74,59" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <circle cx="64" cy="53" r="3" fill="#b91c1c"/>
+              </svg>
+            </div>
+          </div>
         </div>
 
-        <div class="flex flex-col gap-2.5">
-          <button id="btn-next-level" type="button"
-            class="w-full bg-gradient-to-r from-[#2e8b57] to-[#227044] text-white font-black py-2.5 rounded-full shadow-md active:scale-95 transition">
-            下一關 →
-          </button>
-          <button id="btn-replay-level" type="button"
-            class="w-full bg-[#d81b7e] hover:bg-[#b9156a] text-white font-black py-2.5 rounded-full shadow-md active:scale-95 transition">
-            ↺ 再玩一次
+        <div class="lane-rope mx-1"></div>
+
+        <!-- Lane 3 (Green Duck) -->
+        <div class="relative flex-1 flex items-center" id="lane-track-2">
+          <div id="duck-2" class="duck-runner" style="left: 9%;">
+            <div class="duck-bob w-full h-full" style="animation-delay: -0.9s;">
+              <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
+                <ellipse cx="48" cy="76" rx="34" ry="8" fill="#ffffff" opacity="0.55"/>
+                <path d="M16 52 Q8 44 18 42 L26 52 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+                <ellipse cx="48" cy="58" rx="30" ry="20" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+                <path d="M34 54 Q52 46 60 58 Q48 70 34 62 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+                <circle cx="62" cy="34" r="20" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+                <path d="M78 32 Q95 30 92 40 Q84 46 76 41 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                <!-- Green Cap -->
+                <path d="M44 24 Q62 8 80 23 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+                <path d="M75 23 L89 24 Q84 18 74 18 Z" fill="#15803d" stroke="#14532d" stroke-width="2"/>
+                <!-- Round Black Glasses -->
+                <circle cx="64" cy="31" r="6.5" fill="rgba(255,255,255,0.45)" stroke="#111827" stroke-width="2.4"/>
+                <circle cx="65" cy="31" r="2.6" fill="#111827"/>
+                <circle cx="77" cy="31" r="5.5" fill="rgba(255,255,255,0.45)" stroke="#111827" stroke-width="2.4"/>
+                <circle cx="77.5" cy="31" r="2.3" fill="#111827"/>
+                <line x1="70.5" y1="31" x2="72" y2="31" stroke="#111827" stroke-width="2"/>
+                <line x1="48" y1="31" x2="57.5" y2="31" stroke="#111827" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="lane-rope mx-1"></div>
+
+        <!-- Lane 4 (Purple Duck) -->
+        <div class="relative flex-1 flex items-center" id="lane-track-3">
+          <div id="duck-3" class="duck-runner" style="left: 9%;">
+            <div class="duck-bob w-full h-full" style="animation-delay: -1.3s;">
+              <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
+                <ellipse cx="48" cy="76" rx="34" ry="8" fill="#ffffff" opacity="0.55"/>
+                <path d="M16 52 Q8 44 18 42 L26 52 Z" fill="#c084fc" stroke="#6b21a8" stroke-width="2"/>
+                <ellipse cx="48" cy="58" rx="30" ry="20" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/>
+                <path d="M34 54 Q52 46 60 58 Q48 70 34 62 Z" fill="#c084fc" stroke="#6b21a8" stroke-width="2"/>
+                <circle cx="62" cy="34" r="20" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/>
+                <path d="M78 32 Q95 30 92 40 Q84 46 76 41 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                <!-- Cute Eye + eyelash -->
+                <circle cx="69" cy="32" r="4" fill="#0f172a"/>
+                <circle cx="70.5" cy="30.5" r="1.5" fill="#ffffff"/>
+                <path d="M64 28 L66 30" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- Yellow Sun Hat with Flower -->
+                <ellipse cx="62" cy="22" rx="25" ry="6" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+                <path d="M46 21 Q62 4 78 21 Z" fill="#fde047" stroke="#a16207" stroke-width="2"/>
+                <circle cx="48" cy="18" r="5" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+                <circle cx="48" cy="18" r="2" fill="#fef08a"/>
+                <!-- Pearl Necklace -->
+                <g fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8">
+                  <circle cx="49" cy="50" r="3"/>
+                  <circle cx="55" cy="53" r="3"/>
+                  <circle cx="62" cy="54" r="3"/>
+                  <circle cx="69" cy="53" r="3"/>
+                  <circle cx="75" cy="50" r="3"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Grassy Finish Island with Checkered Flag & Red "終點" Banner -->
+      <div class="w-16 sm:w-24 flex-shrink-0 bg-gradient-to-b from-[#7cd841] to-[#469d1d] border-l-4 border-[#d7f5a3] relative flex flex-col items-center justify-center p-1 z-20 shadow-inner">
+        <!-- Checkered Flag -->
+        <svg viewBox="0 0 80 120" class="w-14 sm:w-20 h-auto -mt-4">
+          <!-- Pole -->
+          <rect x="8" y="10" width="7" height="104" rx="3" fill="#7c4514" stroke="#4f2908" stroke-width="1.5"/>
+          <circle cx="11.5" cy="10" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+          <!-- Waving Checkered Flag -->
+          <g class="flag-wave">
+            <rect x="15" y="16" width="56" height="36" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+            <!-- Checkers -->
+            <rect x="15" y="16" width="14" height="12" fill="#1e293b"/>
+            <rect x="43" y="16" width="14" height="12" fill="#1e293b"/>
+            <rect x="29" y="28" width="14" height="12" fill="#1e293b"/>
+            <rect x="57" y="28" width="14" height="12" fill="#1e293b"/>
+            <rect x="15" y="40" width="14" height="12" fill="#1e293b"/>
+            <rect x="43" y="40" width="14" height="12" fill="#1e293b"/>
+          </g>
+        </svg>
+
+        <!-- Red Finish Banner -->
+        <div class="bg-[#dc2626] border-2 border-[#fef08a] text-white font-black text-xs sm:text-base px-2 sm:px-3 py-1 rounded-lg shadow-lg tracking-widest -mt-3">
+          終點
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. DUAL-MODE INTERACTION PANEL ============ -->
+    <section id="quiz-panel" class="w-full bg-white/95 backdrop-blur-sm rounded-3xl border-4 border-[#ffcf33] shadow-xl p-3 sm:p-5">
+      <!-- Mode 1: Quiz Race UI -->
+      <div id="quiz-mode-ui">
+        <!-- Top Row: Active Duck Turn Selector + Timer Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs sm:text-sm font-black text-slate-600">目前答題：</span>
+            <button data-select-duck="0" class="turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 transition">1 黃鴨</button>
+            <button data-select-duck="1" class="turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 transition">2 藍鴨</button>
+            <button data-select-duck="2" class="turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 transition">3 綠鴨</button>
+            <button data-select-duck="3" class="turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 transition">4 紫鴨</button>
+          </div>
+
+          <div class="flex items-center gap-2 min-w-[140px]">
+            <span class="text-xs font-black text-rose-600 whitespace-nowrap">⏱ <span id="timer-sec">15</span>s</span>
+            <div class="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+              <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-1000 linear" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="bg-[#eff6ff] border-2 border-[#93c5fd] rounded-2xl px-4 py-3 text-center mb-3">
+          <span id="q-counter" class="inline-block bg-[#2563eb] text-white text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">第 1 題</span>
+          <h2 id="question-text" class="text-lg sm:text-2xl font-black text-[#1e3a8a]">
+            題目載入中...
+          </h2>
+        </div>
+
+        <!-- 4 Multiple Choice Options -->
+        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Buttons generated dynamically -->
+        </div>
+
+        <!-- Instant Feedback Bar -->
+        <div class="mt-2.5 flex items-center justify-between min-h-[28px]">
+          <p id="quiz-feedback" class="text-sm sm:text-base font-black"></p>
+          <button id="next-q-btn" type="button" class="hidden bg-[#1158c4] hover:bg-[#0d469e] text-white font-black text-xs sm:text-sm px-4 py-1.5 rounded-full shadow transition active:scale-95">
+            下一題 →
           </button>
         </div>
       </div>
+
+      <!-- Mode 2: Host / Teacher Manual Mode UI -->
+      <div id="host-mode-ui" class="hidden text-center py-2">
+        <h2 class="text-xl sm:text-2xl font-black text-[#1158c4] mb-1">🎤 老師 / 主持人手動模式</h2>
+        <p class="text-sm font-bold text-slate-600 mb-3">
+          點擊左側木頭碼頭的 <strong>1、2、3、4</strong> 按鈕，或直接按鍵盤數字鍵 <strong>1、2、3、4</strong>，即可讓對應鴨鴨前進並加 30 分！
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto">
+          <button data-lane="0" class="host-boost-btn py-3 rounded-2xl bg-gradient-to-b from-yellow-300 to-amber-500 border-2 border-amber-700 text-[#4a2200] font-black shadow-md active:scale-95 transition">
+            🦆 1 黃鴨前進
+          </button>
+          <button data-lane="1" class="host-boost-btn py-3 rounded-2xl bg-gradient-to-b from-sky-300 to-blue-500 border-2 border-blue-800 text-white font-black shadow-md active:scale-95 transition">
+            🦆 2 藍鴨前進
+          </button>
+          <button data-lane="2" class="host-boost-btn py-3 rounded-2xl bg-gradient-to-b from-emerald-300 to-green-600 border-2 border-green-800 text-white font-black shadow-md active:scale-95 transition">
+            🦆 3 綠鴨前進
+          </button>
+          <button data-lane="3" class="host-boost-btn py-3 rounded-2xl bg-gradient-to-b from-purple-300 to-purple-600 border-2 border-purple-800 text-white font-black shadow-md active:scale-95 transition">
+            🦆 4 紫鴨前進
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ 4. WINNER PODIUM MODAL ============ -->
+  <div id="winner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-gradient-to-b from-[#fffdf2] to-[#ffefc2] border-4 border-[#ffcf33] rounded-3xl p-6 text-center shadow-2xl">
+      <div class="text-5xl mb-1">🏆</div>
+      <h2 id="winner-title" class="text-2xl sm:text-3xl font-black text-[#b45309] mb-1">冠軍誕生！</h2>
+      <p id="winner-subtitle" class="text-sm font-bold text-amber-800 mb-4">恭喜率先衝過終點線！</p>
+
+      <!-- Final Rankings List -->
+      <div id="final-rankings" class="flex flex-col gap-2 mb-5 text-left">
+        <!-- Populated dynamically -->
+      </div>
+
+      <button id="play-again-btn" type="button"
+        class="w-full bg-gradient-to-r from-[#22c55e] to-[#16a34a] hover:brightness-105 text-white font-black text-lg py-3 rounded-full shadow-lg border-2 border-white transition active:scale-95">
+        🔄 再玩一次
+      </button>
     </div>
   </div>
 
   <script>
     // =========================================================
-    // 1. Constants & Level Layouts (3 distinct Christmas layouts)
+    // 1. Duck Roster & Quiz Question Bank (18 Traditional Chinese Qs)
     // =========================================================
-    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-    const RANK_TO_VAL = {};
-    RANKS.forEach((r, i) => (RANK_TO_VAL[r] = i + 1));
-
-    // Normalized grid coordinates (col in half-steps, row in card height steps)
-    // Each card overlaps any card on a lower row whose horizontal distance < 0.9
-    const LEVELS = [
-      {
-        name: '關卡 1',
-        jokers: 1,
-        hints: 3,
-        shuffles: 1,
-        undos: 2,
-        targetScore: 1500,
-        // Compact charming layout inspired by the screenshot
-        slots: [
-          // Row 0 (top 2)
-          { col: -0.55, row: 0 }, { col: 0.55, row: 0 },
-          // Row 1 (4 cards)
-          { col: -1.65, row: 1.0 }, { col: -0.55, row: 1.0 }, { col: 0.55, row: 1.0 }, { col: 1.65, row: 1.0 },
-          // Row 2 (3 cards)
-          { col: -1.1, row: 1.75 }, { col: 0, row: 1.75 }, { col: 1.1, row: 1.75 },
-          // Row 3 (2 cards)
-          { col: -0.55, row: 2.5 }, { col: 0.55, row: 2.5 }
-        ]
-      },
-      {
-        name: '關卡 2',
-        jokers: 1,
-        hints: 3,
-        shuffles: 1,
-        undos: 2,
-        targetScore: 2200,
-        // Christmas Tree pyramid
-        slots: [
-          { col: 0, row: 0 },
-          { col: -0.6, row: 0.85 }, { col: 0.6, row: 0.85 },
-          { col: -1.2, row: 1.7 }, { col: 0, row: 1.7 }, { col: 1.2, row: 1.7 },
-          { col: -1.8, row: 2.55 }, { col: -0.6, row: 2.55 }, { col: 0.6, row: 2.55 }, { col: 1.8, row: 2.55 },
-          { col: -1.2, row: 3.35 }, { col: 0, row: 3.35 }, { col: 1.2, row: 3.35 }
-        ]
-      },
-      {
-        name: '關卡 3',
-        jokers: 2,
-        hints: 3,
-        shuffles: 2,
-        undos: 3,
-        targetScore: 3000,
-        // Twin Peaks
-        slots: [
-          { col: -1.5, row: 0.1 }, { col: 1.5, row: 0.1 },
-          { col: -2.05, row: 0.95 }, { col: -0.95, row: 0.95 }, { col: 0.95, row: 0.95 }, { col: 2.05, row: 0.95 },
-          { col: -2.05, row: 1.85 }, { col: -0.95, row: 1.85 }, { col: 0, row: 1.85 }, { col: 0.95, row: 1.85 }, { col: 2.05, row: 1.85 },
-          { col: -1.5, row: 2.75 }, { col: -0.5, row: 2.75 }, { col: 0.5, row: 2.75 }, { col: 1.5, row: 2.75 }
-        ]
-      }
+    const DUCKS = [
+      { id: 0, name: '黃鴨', fullName: '紅帽墨鏡黃鴨', color: '#eab308', badgeBg: 'bg-red-500', emoji: '🐥' },
+      { id: 1, name: '藍鴨', fullName: '藍帽領結藍鴨', color: '#0284c7', badgeBg: 'bg-blue-500', emoji: '🦆' },
+      { id: 2, name: '綠鴨', fullName: '眼鏡綠帽綠鴨', color: '#16a34a', badgeBg: 'bg-emerald-500', emoji: '🦆' },
+      { id: 3, name: '紫鴨', fullName: '花草帽紫鴨', color: '#9333ea', badgeBg: 'bg-purple-500', emoji: '🦆' }
     ];
+
+    const QUESTION_BANK = [
+      { q: '台灣最高的山峰是哪一座？', opts: ['阿里山', '玉山', '陽明山', '合歡山'], a: 1 },
+      { q: '太陽從哪一個方向升起？', opts: ['西方', '北方', '東方', '南方'], a: 2 },
+      { q: '彩虹一共有幾種主要顏色？', opts: ['5 種', '6 種', '7 種', '8 種'], a: 2 },
+      { q: '一年之中，哪一個月份的天數最少？', opts: ['1 月', '2 月', '4 月', '12 月'], a: 1 },
+      { q: '小蝌蚪長大後會變成什麼動物？', opts: ['小魚', '青蛙', '烏龜', '鴨子'], a: 1 },
+      { q: '聖誕節是每年的哪一天？', opts: ['12 月 24 日', '12 月 25 日', '12 月 31 日', '1 月 1 日'], a: 1 },
+      { q: '地球上最大的陸地動物是什麼？', opts: ['長頸鹿', '河馬', '非洲象', '犀牛'], a: 2 },
+      { q: '水的化學式是什麼？', opts: ['CO2', 'O2', 'H2O', 'NaCl'], a: 2 },
+      { q: '一小時等於多少分鐘？', opts: ['30 分鐘', '60 分鐘', '90 分鐘', '100 分鐘'], a: 1 },
+      { q: '下列哪一種水果是黃色的？', opts: ['草莓', '藍莓', '香蕉', '奇異果'], a: 2 },
+      { q: '哪一顆星球離太陽最近？', opts: ['火星', '金星', '水星', '地球'], a: 2 },
+      { q: '蜂蜜是由什麼昆蟲釀造出來的？', opts: ['螞蟻', '蜜蜂', '蝴蝶', '瓢蟲'], a: 1 },
+      { q: '奧運會通常是每幾年舉辦一次？', opts: ['2 年', '3 年', '4 年', '5 年'], a: 2 },
+      { q: '「12 + 18」等於多少？', opts: ['28', '30', '32', '26'], a: 1 },
+      { q: '三角形的內角總和是多少度？', opts: ['90 度', '180 度', '270 度', '360 度'], a: 1 },
+      { q: '熊貓最喜歡吃的食物是什麼？', opts: ['紅蘿蔔', '竹子', '香蕉', '魚'], a: 1 },
+      { q: '台灣的高鐵是從哪裡到哪裡（目前南端終點）？', opts: ['台北到台中', '南港到左營', '基隆到屏東', '台北到花蓮'], a: 1 },
+      { q: '鴨子的叫聲通常怎麼形容？', opts: ['喵喵', '汪汪', '呱呱', '哞哞'], a: 2 }
+    ];
+
+    const STEPS_TO_WIN = 6; // 6 advances to cross the finish line (180 pts max)
+    const START_LEFT = 9;   // %
+    const FINISH_LEFT = 86; // %
+    const POINTS_PER_STEP = 30;
+    const QUESTION_TIME = 15;
 
     // =========================================================
     // 2. Game State
     // =========================================================
-    let currentLevelIdx = 0;
-    let tableau = [];
-    let drawDeck = [];
-    let activeCard = null;
-    let score = 0;
-    let combo = 0;
-    let powerUps = { joker: 1, hint: 3, shuffle: 1, undo: 2 };
-    let historyStack = [];
+    let steps = [0, 0, 0, 0];
+    let scores = [0, 0, 0, 0];
+    let mode = 'quiz'; // 'quiz' or 'host'
+    let activeDuckIdx = 0;
     let soundEnabled = true;
+    let gameOver = false;
+    let shuffledQuestions = [];
+    let qIndex = 0;
+    let timerVal = QUESTION_TIME;
+    let timerInterval = null;
+    let questionAnswered = false;
     let audioCtx = null;
-    let isLocked = false;
-    let collectedCount = 0;
 
     // DOM Elements
-    const tableauBoard = document.getElementById('tableau-board');
-    const activeCardSlot = document.getElementById('active-card-slot');
-    const drawPileBtn = document.getElementById('draw-pile-btn');
-    const jokerPileBtn = document.getElementById('joker-pile-btn');
-    const deckCountDisplay = document.getElementById('deck-count-display');
-    const jokerCountBadge = document.getElementById('joker-count-badge');
-    const scoreDisplay = document.getElementById('score-display');
-    const levelDisplay = document.getElementById('level-display');
-    const comboBadge = document.getElementById('combo-badge');
-    const progressBarFill = document.getElementById('progress-bar-fill');
-    const collectionSlotsEl = document.getElementById('collection-slots');
-
-    const badgeJoker = document.getElementById('badge-joker');
-    const badgeHint = document.getElementById('badge-hint');
-    const badgeShuffle = document.getElementById('badge-shuffle');
-    const badgeUndo = document.getElementById('badge-undo');
-
-    const btnPowerJoker = document.getElementById('btn-power-joker');
-    const btnPowerHint = document.getElementById('btn-power-hint');
-    const btnPowerShuffle = document.getElementById('btn-power-shuffle');
-    const btnPowerUndo = document.getElementById('btn-power-undo');
-
-    const menuModal = document.getElementById('menu-modal');
-    const resultModal = document.getElementById('result-modal');
+    const scoreboardList = document.getElementById('scoreboard-list');
+    const modeToggleBtn = document.getElementById('mode-toggle-btn');
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const resetGameBtn = document.getElementById('reset-game-btn');
+    const quizModeUI = document.getElementById('quiz-mode-ui');
+    const hostModeUI = document.getElementById('host-mode-ui');
+    const questionText = document.getElementById('question-text');
+    const qCounter = document.getElementById('q-counter');
+    const optionsContainer = document.getElementById('options-container');
+    const quizFeedback = document.getElementById('quiz-feedback');
+    const nextQBtn = document.getElementById('next-q-btn');
+    const timerSec = document.getElementById('timer-sec');
+    const timerBar = document.getElementById('timer-bar');
+    const winnerModal = document.getElementById('winner-modal');
 
     // =========================================================
     // 3. Web Audio API Sound Effects
     // =========================================================
-    function initAudio() {
+    function ensureAudio() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    function playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.14, delay = 0) {
+    function playQuack() {
       if (!soundEnabled) return;
       try {
-        initAudio();
+        ensureAudio();
         if (!audioCtx) return;
-        const start = audioCtx.currentTime + delay;
+        const t = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.linearRampToValueAtTime(gainVal, start + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-        osc.connect(gain);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(620, t);
+        osc.frequency.exponentialRampToValueAtTime(340, t + 0.14);
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(filter);
+        filter.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + duration + 0.02);
+        osc.start(t);
+        osc.stop(t + 0.17);
       } catch (e) {}
     }
 
-    function sfxFlip() { playTone(380, 'triangle', 0.08, 0.1); }
-    function sfxDraw() { playTone(260, 'sine', 0.1, 0.12); playTone(340, 'sine', 0.08, 0.08, 0.05); }
-    function sfxWrong() { playTone(180, 'sawtooth', 0.16, 0.1); }
-    function sfxMatch(comboStep) {
-      const base = 440 + Math.min(comboStep, 8) * 55;
-      playTone(base, 'sine', 0.16, 0.14);
-      playTone(base * 1.25, 'sine', 0.22, 0.12, 0.06);
-    }
-    function sfxJoker() {
-      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 'triangle', 0.22, 0.12, i * 0.05));
-    }
-    function sfxWin() {
-      [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 'sine', 0.35, 0.14, i * 0.09));
-    }
-
-    // =========================================================
-    // 4. SVG Card Renderers
-    // =========================================================
-    function getCardBackSVG() {
-      return `
-        <svg viewBox="0 0 60 80" class="w-full h-full">
-          <rect x="4" y="4" width="52" height="72" rx="6" fill="none" stroke="#8ad8f8" stroke-width="1.5" opacity="0.65"/>
-          <g stroke="#bae6fd" stroke-width="1.2" opacity="0.35">
-            <line x1="30" y1="10" x2="30" y2="70"/>
-            <line x1="10" y1="40" x2="50" y2="40"/>
-            <line x1="15" y1="20" x2="45" y2="60"/>
-            <line x1="45" y1="20" x2="15" y2="60"/>
-          </g>
-          <polygon points="30,22 20,40 40,40" fill="#7dd3fc"/>
-          <polygon points="30,30 16,52 44,52" fill="#38bdf8"/>
-          <rect x="27" y="52" width="6" height="7" fill="#bae6fd"/>
-          <circle cx="30" cy="20" r="2.5" fill="#ffcf33"/>
-        </svg>
-      `;
-    }
-
-    function getJokerSVG() {
-      return `
-        <svg viewBox="0 0 60 76" class="w-full h-full">
-          <!-- Side label -->
-          <text x="8" y="38" fill="#18579d" font-size="6.5" font-weight="900" text-anchor="middle" transform="rotate(-90 8 38)">JOKER</text>
-          <text x="52" y="38" fill="#d81b7e" font-size="6.5" font-weight="900" text-anchor="middle" transform="rotate(90 52 38)">WILD</text>
-          <!-- Antlers -->
-          <path d="M24 25 L17 12 M20 18 L14 16 M36 25 L43 12 M40 18 L46 16" stroke="#6b4423" stroke-width="2.6" stroke-linecap="round"/>
-          <!-- Santa Hat -->
-          <path d="M22 25 Q30 12 40 24 Z" fill="#d92638"/>
-          <rect x="21" y="23" width="20" height="4.5" rx="2.2" fill="#ffffff"/>
-          <circle cx="40" cy="23" r="3" fill="#ffffff"/>
-          <!-- Reindeer Face -->
-          <ellipse cx="30" cy="39" rx="11" ry="12" fill="#b47441"/>
-          <ellipse cx="30" cy="43" rx="7" ry="6" fill="#deb089"/>
-          <!-- Eyes -->
-          <circle cx="26" cy="36" r="1.8" fill="#1e293b"/>
-          <circle cx="34" cy="36" r="1.8" fill="#1e293b"/>
-          <!-- Red Nose -->
-          <circle cx="30" cy="42" r="3.4" fill="#ef4444"/>
-          <!-- Red Scarf -->
-          <path d="M22 50 Q30 56 38 50 L37 57 Q30 62 23 57 Z" fill="#d92638"/>
-          <path d="M32 54 L36 66 L31 67 L28 56 Z" fill="#d92638"/>
-        </svg>
-      `;
-    }
-
-    function createCardFaceHTML(card) {
-      if (card.isJoker) {
-        return `<div class="card-face joker">${getJokerSVG()}</div>`;
-      }
-      const colorClass = card.color; // 'pink' or 'blue'
-      return `
-        <div class="card-face ${colorClass}">
-          <span class="absolute top-1 left-1.5 text-[11px] font-black leading-none">${card.rank}</span>
-          <span class="text-3xl sm:text-[34px] font-black leading-none select-none">${card.rank}</span>
-          <span class="absolute bottom-1 right-1.5 text-[11px] font-black leading-none rotate-180">${card.rank}</span>
-        </div>
-      `;
-    }
-
-    // =========================================================
-    // 5. Deck & Level Initialization
-    // =========================================================
-    function buildShuffledDeck() {
-      const deck = [];
-      // 4 copies of each rank: 2 pink (hearts/diamonds), 2 blue (clubs/spades)
-      for (let i = 0; i < 4; i++) {
-        const color = i % 2 === 0 ? 'pink' : 'blue';
-        RANKS.forEach(rank => {
-          deck.push({
-            rank,
-            value: RANK_TO_VAL[rank],
-            color,
-            isJoker: false
-          });
+    function playCorrect() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = audioCtx.currentTime + i * 0.07;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.26);
         });
-      }
-      // Fisher-Yates shuffle
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-      }
-      return deck;
+      } catch (e) {}
     }
 
-    function startLevel(idx) {
-      currentLevelIdx = idx;
-      const lvl = LEVELS[currentLevelIdx];
-      const fullDeck = buildShuffledDeck();
-
-      score = 0;
-      combo = 0;
-      collectedCount = 0;
-      historyStack = [];
-      isLocked = false;
-      powerUps = {
-        joker: lvl.jokers,
-        hint: lvl.hints,
-        shuffle: lvl.shuffles,
-        undo: lvl.undos
-      };
-
-      // Assign tableau slots
-      tableau = lvl.slots.map((s, i) => ({
-        id: i,
-        col: s.col,
-        row: s.row,
-        card: fullDeck.pop(),
-        removed: false,
-        faceUp: false
-      }));
-
-      // Remaining deck + active card
-      activeCard = fullDeck.pop();
-      drawDeck = fullDeck.slice(0, Math.max(18, Math.min(26, fullDeck.length)));
-
-      // Determine initial face-up cards (uncovered)
-      updateFaceUpStates();
-
-      // Update UI
-      levelDisplay.textContent = currentLevelIdx + 1;
-      hideModals();
-      renderAll();
+    function playWrong() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const t = audioCtx.currentTime;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, t);
+        osc.frequency.linearRampToValueAtTime(135, t + 0.25);
+        gain.gain.setValueAtTime(0.14, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      } catch (e) {}
     }
 
-    // Check if card A is blocked by any unremoved card on a lower row
-    function isCardBlocked(item) {
-      if (item.removed) return true;
-      return tableau.some(other => {
-        if (other.removed || other.id === item.id) return false;
-        const lowerRow = other.row > item.row + 0.1;
-        const horizontalOverlap = Math.abs(other.col - item.col) < 0.92;
-        return lowerRow && horizontalOverlap;
-      });
-    }
-
-    function updateFaceUpStates() {
-      let flippedAny = false;
-      tableau.forEach(item => {
-        if (!item.removed && !isCardBlocked(item)) {
-          if (!item.faceUp) {
-            item.faceUp = true;
-            flippedAny = true;
-          }
-        }
-      });
-      return flippedAny;
-    }
-
-    function canMatch(cardA, cardB) {
-      if (!cardA || !cardB) return false;
-      if (cardA.isJoker || cardB.isJoker) return true;
-      const diff = Math.abs(cardA.value - cardB.value);
-      return diff === 1 || diff === 12; // Wraps K (13) <-> A (1)
-    }
-
-    // Save snapshot for Undo
-    function pushHistory() {
-      historyStack.push({
-        tableau: tableau.map(t => ({ ...t, card: { ...t.card } })),
-        drawDeck: drawDeck.map(c => ({ ...c })),
-        activeCard: { ...activeCard },
-        score,
-        combo,
-        collectedCount
-      });
-      if (historyStack.length > 10) historyStack.shift();
+    function playFanfare() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = audioCtx.currentTime + i * 0.11;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.36);
+        });
+      } catch (e) {}
     }
 
     // =========================================================
-    // 6. Rendering
+    // 4. Visual FX: Splash Particles & Confetti
     // =========================================================
-    function renderAll() {
-      renderTableau();
-      renderBottomPiles();
-      renderHUD();
-    }
+    function spawnSplash(laneIdx) {
+      const duckEl = document.getElementById(`duck-${laneIdx}`);
+      const track = document.getElementById(`lane-track-${laneIdx}`);
+      if (!duckEl || !track) return;
+      const leftPct = parseFloat(duckEl.style.left) || START_LEFT;
 
-    function renderTableau() {
-      tableauBoard.innerHTML = '';
-      const wrapW = tableauBoard.clientWidth || 380;
-      const cardW = window.innerWidth >= 400 ? 62 : 56;
-      const cardH = window.innerWidth >= 400 ? 84 : 76;
-      const stepX = Math.min(cardW + 6, (wrapW - cardW - 12) / 4.2);
-      const stepY = 58;
-      const centerX = wrapW / 2;
-
-      tableau.forEach(item => {
-        if (item.removed) return;
-        const blocked = isCardBlocked(item);
-        const playable = !blocked && canMatch(item.card, activeCard);
-
-        const el = document.createElement('div');
-        el.id = `tcard-${item.id}`;
-        el.className = `sol-card ${blocked ? 'blocked' : ''} ${playable ? 'playable' : ''}`;
-        el.style.left = `${centerX + item.col * stepX - cardW / 2}px`;
-        el.style.top = `${18 + item.row * stepY}px`;
-        el.style.zIndex = Math.round(item.row * 10 + 1);
-
-        if (item.faceUp) {
-          el.innerHTML = createCardFaceHTML(item.card);
-        } else {
-          el.innerHTML = `<div class="card-back">${getCardBackSVG()}</div>`;
-        }
-
-        if (!blocked) {
-          el.addEventListener('click', () => handleTableauClick(item, el));
-        }
-
-        tableauBoard.appendChild(el);
-      });
-    }
-
-    function renderBottomPiles() {
-      // Joker Wild Pile
-      jokerPileBtn.innerHTML = `<div class="card-face joker">${getJokerSVG()}</div>`;
-      jokerPileBtn.style.opacity = powerUps.joker > 0 ? '1' : '0.45';
-      jokerCountBadge.textContent = powerUps.joker;
-
-      // Draw Pile
-      deckCountDisplay.textContent = drawDeck.length;
-      if (drawDeck.length > 0) {
-        drawPileBtn.innerHTML = `<div class="card-back shadow-lg">${getCardBackSVG()}</div>`;
-        drawPileBtn.style.opacity = '1';
-      } else {
-        drawPileBtn.innerHTML = `<div class="w-full h-full rounded-xl border-2 border-dashed border-sky-300/60 flex items-center justify-center text-sky-200 text-xs font-bold">空</div>`;
-        drawPileBtn.style.opacity = '0.7';
+      for (let i = 0; i < 8; i++) {
+        const drop = document.createElement('span');
+        drop.className = 'splash-drop';
+        const size = 5 + Math.random() * 6;
+        drop.style.width = `${size}px`;
+        drop.style.height = `${size}px`;
+        drop.style.left = `${leftPct}%`;
+        drop.style.top = '58%';
+        drop.style.setProperty('--dx', `${(Math.random() - 0.8) * 44}px`);
+        drop.style.setProperty('--dy', `${-14 - Math.random() * 24}px`);
+        track.appendChild(drop);
+        setTimeout(() => drop.remove(), 580);
       }
 
-      // Active Card
-      activeCardSlot.innerHTML = createCardFaceHTML(activeCard);
-    }
-
-    function renderHUD() {
-      scoreDisplay.textContent = String(score).padStart(5, '0');
-      const target = LEVELS[currentLevelIdx].targetScore;
-      const pct = Math.min(100, Math.round((score / target) * 100));
-      progressBarFill.style.width = `${pct}%`;
-
-      // Progress stars
-      const s1 = document.getElementById('p-star-1');
-      const s2 = document.getElementById('p-star-2');
-      const s3 = document.getElementById('p-star-3');
-      [
-        { el: s1, th: 33 },
-        { el: s2, th: 66 },
-        { el: s3, th: 100 }
-      ].forEach(st => {
-        if (pct >= st.th) {
-          st.el.className = 'text-base text-[#ffcf33] drop-shadow-sm scale-110 transition-all';
-        } else {
-          st.el.className = 'text-sm text-[#4a5d88] drop-shadow-sm transition-all';
-        }
-      });
-
-      // Combo badge
-      if (combo >= 2) {
-        comboBadge.textContent = `🔥 連擊 x${combo}！`;
-        comboBadge.classList.remove('hidden');
-      } else {
-        comboBadge.classList.add('hidden');
-      }
-
-      // Power-up badges & states
-      badgeJoker.textContent = powerUps.joker;
-      badgeHint.textContent = powerUps.hint;
-      badgeShuffle.textContent = powerUps.shuffle;
-      badgeUndo.textContent = `x${powerUps.undo}`;
-
-      btnPowerJoker.disabled = powerUps.joker <= 0 || isLocked;
-      btnPowerHint.disabled = powerUps.hint <= 0 || isLocked;
-      btnPowerShuffle.disabled = powerUps.shuffle <= 0 || isLocked;
-      btnPowerUndo.disabled = powerUps.undo <= 0 || historyStack.length === 0 || isLocked;
-
-      // Update top collection slots visual
-      const gifts = ['🎁', '🎄', '🔔', '⭐', '🎅'];
-      const slotEls = collectionSlotsEl.children;
-      const litCount = Math.min(5, Math.floor(collectedCount / 2));
-      for (let i = 0; i < 5; i++) {
-        if (i < litCount) {
-          slotEls[i].textContent = gifts[i];
-          slotEls[i].classList.remove('opacity-60');
-          slotEls[i].classList.add('opacity-100');
-        } else if (i === 0) {
-          slotEls[i].textContent = '🎁';
-          slotEls[i].classList.add('opacity-90');
-        } else {
-          slotEls[i].textContent = '';
-          slotEls[i].classList.add('opacity-60');
-        }
-      }
-    }
-
-    function showScorePopup(x, y, text) {
-      const pop = document.createElement('div');
-      pop.className = 'score-pop text-lg';
-      pop.textContent = text;
-      pop.style.left = `${x}px`;
-      pop.style.top = `${y}px`;
-      tableauBoard.appendChild(pop);
+      // Floating +30 popup
+      const pop = document.createElement('span');
+      pop.className = 'pts-pop';
+      pop.textContent = `+${POINTS_PER_STEP}`;
+      pop.style.left = `${leftPct}%`;
+      pop.style.top = '22%';
+      track.appendChild(pop);
       setTimeout(() => pop.remove(), 920);
     }
 
-    // =========================================================
-    // 7. Gameplay Actions
-    // =========================================================
-    function handleTableauClick(item, el) {
-      if (isLocked || item.removed || isCardBlocked(item)) return;
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiRaf = null;
 
-      if (!canMatch(item.card, activeCard)) {
-        sfxWrong();
-        el.classList.remove('shake');
-        void el.offsetWidth;
-        el.classList.add('shake');
-        return;
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ['#facc15', '#ef4444', '#3b82f6', '#22c55e', '#a855f7', '#ffffff'];
+      for (let i = 0; i < 95; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 5 + Math.random() * 9;
+        confettiParticles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight * 0.42,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 6 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          alpha: 1
+        });
       }
-
-      pushHistory();
-      isLocked = true;
-      combo += 1;
-      collectedCount += 1;
-      const pts = 100 * combo;
-      score += pts;
-
-      sfxMatch(combo);
-
-      // Show floating popup at card location
-      const rectLeft = parseFloat(el.style.left) + 30;
-      const rectTop = parseFloat(el.style.top) + 10;
-      showScorePopup(rectLeft, rectTop, `+${pts}`);
-
-      el.classList.add('flying-out');
-
-      setTimeout(() => {
-        item.removed = true;
-        activeCard = item.card;
-        if (updateFaceUpStates()) sfxFlip();
-        isLocked = false;
-        renderAll();
-        checkGameStatus();
-      }, 240);
+      if (!confettiRaf) tickConfetti();
     }
 
-    function handleDrawCard() {
-      if (isLocked || drawDeck.length === 0) {
-        if (drawDeck.length === 0) sfxWrong();
-        return;
-      }
-      pushHistory();
-      combo = 0;
-      activeCard = drawDeck.pop();
-      sfxDraw();
-      renderAll();
-      checkGameStatus();
-    }
-
-    function useJokerPowerUp() {
-      if (isLocked || powerUps.joker <= 0) return;
-      pushHistory();
-      powerUps.joker -= 1;
-      activeCard = { rank: 'JOKER', value: 0, color: 'joker', isJoker: true };
-      sfxJoker();
-      renderAll();
-    }
-
-    function useHintPowerUp() {
-      if (isLocked || powerUps.hint <= 0) return;
-      const playable = tableau.find(item => !item.removed && !isCardBlocked(item) && canMatch(item.card, activeCard));
-      if (!playable) {
-        sfxWrong();
-        drawPileBtn.classList.add('shake');
-        setTimeout(() => drawPileBtn.classList.remove('shake'), 260);
-        return;
-      }
-      powerUps.hint -= 1;
-      sfxFlip();
-      renderHUD();
-      const el = document.getElementById(`tcard-${playable.id}`);
-      if (el) {
-        el.classList.add('hint-glow');
-        setTimeout(() => el.classList.remove('hint-glow'), 2400);
-      }
-    }
-
-    function useShufflePowerUp() {
-      if (isLocked || powerUps.shuffle <= 0) return;
-      const remaining = tableau.filter(t => !t.removed);
-      if (remaining.length <= 1) return;
-      pushHistory();
-      powerUps.shuffle -= 1;
-
-      const cards = remaining.map(t => t.card);
-      for (let i = cards.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [cards[i], cards[j]] = [cards[j], cards[i]];
-      }
-      remaining.forEach((t, i) => (t.card = cards[i]));
-      sfxFlip();
-      renderAll();
-    }
-
-    function useUndoPowerUp() {
-      if (isLocked || powerUps.undo <= 0 || historyStack.length === 0) return;
-      const prev = historyStack.pop();
-      powerUps.undo -= 1;
-      tableau = prev.tableau;
-      drawDeck = prev.drawDeck;
-      activeCard = prev.activeCard;
-      score = prev.score;
-      combo = prev.combo;
-      collectedCount = prev.collectedCount;
-      sfxDraw();
-      renderAll();
-    }
-
-    function checkGameStatus() {
-      const remaining = tableau.filter(t => !t.removed);
-      if (remaining.length === 0) {
-        // Bonus points for remaining cards in draw deck
-        score += drawDeck.length * 100;
-        renderHUD();
-        sfxWin();
-        showResultModal(true);
-        return;
-      }
-
-      const hasMove = remaining.some(t => !isCardBlocked(t) && canMatch(t.card, activeCard));
-      if (!hasMove && drawDeck.length === 0 && powerUps.joker <= 0) {
-        showResultModal(false);
-      }
-    }
-
-    function showResultModal(isWin) {
-      const title = document.getElementById('result-title');
-      const icon = document.getElementById('result-icon');
-      const subtitle = document.getElementById('result-subtitle');
-      const scoreEl = document.getElementById('result-score');
-      const starsEl = document.getElementById('result-stars');
-      const nextBtn = document.getElementById('btn-next-level');
-
-      scoreEl.textContent = String(score).padStart(5, '0');
-
-      if (isWin) {
-        icon.textContent = '🎉';
-        title.textContent = `關卡 ${currentLevelIdx + 1} 過關！`;
-        subtitle.textContent = '太棒了！你清除了所有聖誕紙牌！';
-        nextBtn.classList.remove('hidden');
-        nextBtn.textContent = currentLevelIdx < LEVELS.length - 1 ? '下一關 →' : '重新挑戰關卡 1';
-
-        const target = LEVELS[currentLevelIdx].targetScore;
-        const stars = score >= target ? 3 : score >= target * 0.65 ? 2 : 1;
-        starsEl.innerHTML = [1, 2, 3].map(i =>
-          `<span class="${i <= stars ? 'text-[#ffcf33] drop-shadow' : 'text-slate-300'}">★</span>`
-        ).join('');
+    function tickConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter(p => p.alpha > 0.02);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24;
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+        p.alpha -= 0.012;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      if (confettiParticles.length > 0) {
+        confettiRaf = requestAnimationFrame(tickConfetti);
       } else {
-        icon.textContent = '❄️';
-        title.textContent = '抽牌用完囉！';
-        subtitle.textContent = '沒關係，再試一次或善用提示與洗牌道具吧！';
-        nextBtn.classList.add('hidden');
-        starsEl.innerHTML = `<span class="text-slate-300">★</span><span class="text-slate-300">★</span><span class="text-slate-300">★</span>`;
-      }
-
-      resultModal.classList.remove('hidden');
-      resultModal.classList.add('flex');
-    }
-
-    function hideModals() {
-      menuModal.classList.add('hidden');
-      menuModal.classList.remove('flex');
-      resultModal.classList.add('hidden');
-      resultModal.classList.remove('flex');
-    }
-
-    // =========================================================
-    // 8. Snowflakes & Event Bindings
-    // =========================================================
-    function initSnow() {
-      const layer = document.getElementById('snow-layer');
-      const glyphs = ['❄', '•', '❅'];
-      for (let i = 0; i < 20; i++) {
-        const f = document.createElement('span');
-        f.className = 'flake';
-        f.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
-        f.style.left = `${Math.random() * 100}%`;
-        f.style.fontSize = `${8 + Math.random() * 10}px`;
-        f.style.animationDuration = `${7 + Math.random() * 8}s`;
-        f.style.animationDelay = `${Math.random() * 8}s`;
-        layer.appendChild(f);
+        confettiRaf = null;
       }
     }
 
-    // Bind events
-    drawPileBtn.addEventListener('click', handleDrawCard);
-    jokerPileBtn.addEventListener('click', useJokerPowerUp);
-    btnPowerJoker.addEventListener('click', useJokerPowerUp);
-    btnPowerHint.addEventListener('click', useHintPowerUp);
-    btnPowerShuffle.addEventListener('click', useShufflePowerUp);
-    btnPowerUndo.addEventListener('click', useUndoPowerUp);
+    // =========================================================
+    // 5. Core Game Rendering & Movement
+    // =========================================================
+    function updateScoreboard() {
+      const ranked = DUCKS.map((d, i) => ({ ...d, score: scores[i], step: steps[i] }))
+        .sort((a, b) => b.score - a.score || a.id - b.id);
 
-    document.getElementById('sound-btn').addEventListener('click', (e) => {
-      soundEnabled = !soundEnabled;
-      e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
-      if (soundEnabled) sfxFlip();
-    });
+      scoreboardList.innerHTML = ranked.map((d, rankIdx) => `
+        <div class="flex items-center justify-between bg-white/80 rounded-lg px-2 py-0.5 border border-[#e6c68a]">
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full ${d.badgeBg} text-white text-[10px] font-black flex items-center justify-center">${rankIdx + 1}</span>
+            <span class="text-[#5a330e]">${d.name}</span>
+          </div>
+          <span class="text-[#b45309] font-black">${d.score} 分</span>
+        </div>
+      `).join('');
+    }
 
-    document.getElementById('btn-menu').addEventListener('click', () => {
-      menuModal.classList.remove('hidden');
-      menuModal.classList.add('flex');
-    });
-    document.getElementById('btn-close-menu').addEventListener('click', hideModals);
-    document.getElementById('btn-restart-level').addEventListener('click', () => startLevel(currentLevelIdx));
-    document.getElementById('btn-replay-level').addEventListener('click', () => startLevel(currentLevelIdx));
-    document.getElementById('btn-next-level').addEventListener('click', () => {
-      const next = (currentLevelIdx + 1) % LEVELS.length;
-      startLevel(next);
-    });
+    function updateTurnButtons() {
+      document.querySelectorAll('.turn-btn').forEach(btn => {
+        const idx = Number(btn.dataset.selectDuck);
+        if (idx === activeDuckIdx) {
+          btn.className = `turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 border-slate-800 scale-105 shadow-md text-white ${DUCKS[idx].badgeBg}`;
+        } else {
+          btn.className = 'turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition';
+        }
+      });
+    }
 
-    document.querySelectorAll('.level-select-btn').forEach(btn => {
+    function advanceDuck(laneIdx) {
+      if (gameOver) return;
+      steps[laneIdx] = Math.min(STEPS_TO_WIN, steps[laneIdx] + 1);
+      scores[laneIdx] += POINTS_PER_STEP;
+
+      const duckEl = document.getElementById(`duck-${laneIdx}`);
+      const newLeft = START_LEFT + ((FINISH_LEFT - START_LEFT) * (steps[laneIdx] / STEPS_TO_WIN));
+      if (duckEl) duckEl.style.left = `${newLeft}%`;
+
+      spawnSplash(laneIdx);
+      playQuack();
+      updateScoreboard();
+
+      if (steps[laneIdx] >= STEPS_TO_WIN) {
+        triggerVictory(laneIdx);
+      }
+    }
+
+    function wobbleDuck(laneIdx) {
+      const duckEl = document.getElementById(`duck-${laneIdx}`);
+      if (!duckEl) return;
+      duckEl.classList.remove('duck-wobble');
+      void duckEl.offsetWidth;
+      duckEl.classList.add('duck-wobble');
+      setTimeout(() => duckEl.classList.remove('duck-wobble'), 460);
+    }
+
+    function triggerVictory(winnerIdx) {
+      gameOver = true;
+      clearInterval(timerInterval);
+      playFanfare();
+      launchConfetti();
+
+      const winner = DUCKS[winnerIdx];
+      document.getElementById('winner-title').textContent = `🎉 ${winner.fullName} 奪冠！`;
+      document.getElementById('winner-subtitle').textContent = `太棒了！${winner.name} 率先衝過終點線！`;
+
+      const ranked = DUCKS.map((d, i) => ({ ...d, score: scores[i] }))
+        .sort((a, b) => b.score - a.score || (a.id === winnerIdx ? -1 : 1));
+      const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+
+      document.getElementById('final-rankings').innerHTML = ranked.map((d, i) => `
+        <div class="flex items-center justify-between bg-white rounded-xl px-3.5 py-2 border-2 ${i === 0 ? 'border-amber-400 shadow-md' : 'border-amber-200'}">
+          <div class="flex items-center gap-2 font-black text-slate-800">
+            <span class="text-xl">${medals[i]}</span>
+            <span>${d.fullName}</span>
+          </div>
+          <span class="font-black text-[#b45309]">${d.score} 分</span>
+        </div>
+      `).join('');
+
+      winnerModal.classList.remove('hidden');
+      winnerModal.classList.add('flex');
+    }
+
+    // =========================================================
+    // 6. Quiz Mode Logic
+    // =========================================================
+    function shuffleQuestions() {
+      shuffledQuestions = [...QUESTION_BANK];
+      for (let i = shuffledQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledQuestions[i], shuffledQuestions[j]] = [shuffledQuestions[j], shuffledQuestions[i]];
+      }
+      qIndex = 0;
+    }
+
+    function loadQuestion() {
+      if (gameOver) return;
+      clearInterval(timerInterval);
+      questionAnswered = false;
+      quizFeedback.textContent = '';
+      nextQBtn.classList.add('hidden');
+
+      if (qIndex >= shuffledQuestions.length) shuffleQuestions();
+      const qObj = shuffledQuestions[qIndex];
+      qCounter.textContent = `第 ${qIndex + 1} 題`;
+      questionText.textContent = qObj.q;
+
+      const labels = ['A', 'B', 'C', 'D'];
+      optionsContainer.innerHTML = '';
+      qObj.opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bg-white hover:bg-sky-50 border-2 border-sky-300 text-slate-800 font-black text-base sm:text-lg py-2.5 px-4 rounded-2xl shadow-sm transition active:scale-95 text-left flex items-center gap-2';
+        btn.innerHTML = `<span class="w-7 h-7 rounded-full bg-sky-500 text-white text-sm flex items-center justify-center flex-shrink-0">${labels[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => handleAnswer(idx, qObj.a, btn));
+        optionsContainer.appendChild(btn);
+      });
+
+      // Start countdown timer
+      timerVal = QUESTION_TIME;
+      timerSec.textContent = timerVal;
+      timerBar.style.width = '100%';
+      timerInterval = setInterval(() => {
+        if (gameOver || questionAnswered || mode !== 'quiz') return;
+        timerVal -= 1;
+        timerSec.textContent = Math.max(0, timerVal);
+        timerBar.style.width = `${(timerVal / QUESTION_TIME) * 100}%`;
+        if (timerVal <= 0) {
+          clearInterval(timerInterval);
+          questionAnswered = true;
+          playWrong();
+          wobbleDuck(activeDuckIdx);
+          quizFeedback.textContent = `⏰ 時間到！正確答案是「${qObj.opts[qObj.a]}」`;
+          quizFeedback.className = 'text-sm sm:text-base font-black text-rose-600';
+          nextQBtn.classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
+    function handleAnswer(selectedIdx, correctIdx, btn) {
+      if (questionAnswered || gameOver) return;
+      questionAnswered = true;
+      clearInterval(timerInterval);
+
+      const allBtns = optionsContainer.querySelectorAll('button');
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === correctIdx) {
+          b.className = 'bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-black text-base sm:text-lg py-2.5 px-4 rounded-2xl shadow-sm text-left flex items-center gap-2';
+        }
+      });
+
+      if (selectedIdx === correctIdx) {
+        playCorrect();
+        quizFeedback.textContent = `🎉 答對了！${DUCKS[activeDuckIdx].name} 前進並獲得 +${POINTS_PER_STEP} 分！`;
+        quizFeedback.className = 'text-sm sm:text-base font-black text-emerald-600';
+        advanceDuck(activeDuckIdx);
+      } else {
+        playWrong();
+        wobbleDuck(activeDuckIdx);
+        btn.className = 'bg-rose-100 border-2 border-rose-500 text-rose-900 font-black text-base sm:text-lg py-2.5 px-4 rounded-2xl shadow-sm text-left flex items-center gap-2';
+        quizFeedback.textContent = `❌ 答錯囉！換下一隻鴨鴨挑戰！`;
+        quizFeedback.className = 'text-sm sm:text-base font-black text-rose-600';
+      }
+
+      if (!gameOver) {
+        nextQBtn.classList.remove('hidden');
+      }
+    }
+
+    function resetGame() {
+      steps = [0, 0, 0, 0];
+      scores = [0, 0, 0, 0];
+      activeDuckIdx = 0;
+      gameOver = false;
+      clearInterval(timerInterval);
+
+      for (let i = 0; i < 4; i++) {
+        const duckEl = document.getElementById(`duck-${i}`);
+        if (duckEl) duckEl.style.left = `${START_LEFT}%`;
+      }
+
+      winnerModal.classList.add('hidden');
+      winnerModal.classList.remove('flex');
+      updateScoreboard();
+      updateTurnButtons();
+      shuffleQuestions();
+      if (mode === 'quiz') {
+        loadQuestion();
+      }
+    }
+
+    // =========================================================
+    // 7. Event Listeners
+    // =========================================================
+    // Left dock manual boost buttons (works in BOTH modes!)
+    document.querySelectorAll('[data-lane]').forEach(btn => {
       btn.addEventListener('click', () => {
-        startLevel(Number(btn.dataset.level));
+        const laneIdx = Number(btn.dataset.lane);
+        advanceDuck(laneIdx);
       });
     });
 
-    window.addEventListener('resize', () => {
-      renderTableau();
+    // Keyboard shortcuts: 1, 2, 3, 4 to boost ducks manually
+    window.addEventListener('keydown', (e) => {
+      if (['1', '2', '3', '4'].includes(e.key) && !gameOver) {
+        advanceDuck(Number(e.key) - 1);
+      }
     });
 
+    // Select active duck for quiz turn
+    document.querySelectorAll('.turn-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeDuckIdx = Number(btn.dataset.selectDuck);
+        updateTurnButtons();
+      });
+    });
+
+    nextQBtn.addEventListener('click', () => {
+      qIndex += 1;
+      activeDuckIdx = (activeDuckIdx + 1) % 4;
+      updateTurnButtons();
+      loadQuestion();
+    });
+
+    modeToggleBtn.addEventListener('click', () => {
+      if (mode === 'quiz') {
+        mode = 'host';
+        modeToggleBtn.textContent = '🎤 模式：手動主持';
+        quizModeUI.classList.add('hidden');
+        hostModeUI.classList.remove('hidden');
+        clearInterval(timerInterval);
+      } else {
+        mode = 'quiz';
+        modeToggleBtn.textContent = '🎮 模式：快答競賽';
+        hostModeUI.classList.add('hidden');
+        quizModeUI.classList.remove('hidden');
+        if (!gameOver) loadQuestion();
+      }
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+      if (soundEnabled) playQuack();
+    });
+
+    resetGameBtn.addEventListener('click', resetGame);
+    document.getElementById('play-again-btn').addEventListener('click', resetGame);
+
     window.addEventListener('DOMContentLoaded', () => {
-      initSnow();
-      startLevel(0);
+      resetGame();
     });
   </script>
 </body>
