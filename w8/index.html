@@ -3,1086 +3,1095 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>快答鴨鴨賽跑</title>
+  <title>終極井字遊戲 · 黑板手繪特別版</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Fredoka + Noto Sans TC -->
+  <!-- Google Fonts: Hand-drawn Chalk feel + Traditional Chinese -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --sky-top: #1cb5f5;
-      --sky-bottom: #8ee3ff;
-      --grass-top: #7cd841;
-      --grass-bottom: #4ba920;
-      --pool-top: #19c3f5;
-      --pool-bottom: #0888c4;
-      --wood-light: #d7974f;
-      --wood-mid: #b3702a;
-      --wood-dark: #7a4514;
+      --chalk-white: #f2f4ec;
+      --chalk-yellow: #f6e79c;
+      --chalk-x: #a6b4ff;      /* 粉筆藍紫 */
+      --chalk-x-glow: rgba(166, 180, 255, 0.55);
+      --chalk-o: #f7a6a1;      /* 粉筆珊瑚粉 */
+      --chalk-o-glow: rgba(247, 166, 161, 0.55);
+      --board-bg: #23382c;
+      --board-bg-dark: #192920;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     body {
-      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
       margin: 0;
-      padding: 0;
-      background: linear-gradient(180deg, var(--sky-top) 0%, #5fd0ff 28%, #90de52 28%, #4da622 44%, #0b88c2 100%);
       min-height: 100vh;
-      overflow-x: hidden;
-      color: #2b1d0e;
-    }
-
-    /* Main playful 3D title */
-    .title-3d-yellow {
-      color: #ffdd2e;
-      text-shadow:
-        -3px -3px 0 #7b3200,
-         3px -3px 0 #7b3200,
-        -3px  3px 0 #7b3200,
-         3px  3px 0 #7b3200,
-         0px  6px 0 #5a2200,
-         0px 10px 16px rgba(0, 0, 0, 0.28);
-      -webkit-text-stroke: 2px #d95d00;
-    }
-    .title-3d-green {
-      color: #96f244;
-      text-shadow:
-        -3px -3px 0 #1f5c0d,
-         3px -3px 0 #1f5c0d,
-        -3px  3px 0 #1f5c0d,
-         3px  3px 0 #1f5c0d,
-         0px  6px 0 #154007,
-         0px 10px 16px rgba(0, 0, 0, 0.28);
-      -webkit-text-stroke: 2px #369918;
-    }
-
-    /* Blue ribbon subtitle */
-    .ribbon-blue {
-      background: linear-gradient(180deg, #2b8dff 0%, #1158c4 100%);
-      box-shadow: 0 4px 10px rgba(0, 40, 110, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.4);
-      border: 2px solid #8ac4ff;
-    }
-
-    /* Wooden scoreboard */
-    .wood-board {
-      background: linear-gradient(180deg, #fff5d6 0%, #fce8b2 100%);
-      border: 5px solid var(--wood-mid);
-      box-shadow:
-        inset 0 0 0 2px #e6b878,
-        0 6px 0 var(--wood-dark),
-        0 10px 20px rgba(0, 0, 0, 0.3);
-      border-radius: 16px;
-    }
-
-    /* Wooden dock on left */
-    .wooden-dock {
-      background: repeating-linear-gradient(
-        180deg,
-        #c8843b 0px,
-        #c8843b 22px,
-        #9e5e1f 22px,
-        #9e5e1f 25px
-      );
-      border-right: 4px solid #754212;
-      box-shadow: inset -6px 0 12px rgba(0, 0, 0, 0.22);
-    }
-
-    /* Vibrant swimming pool water with subtle animated ripples */
-    .pool-water {
+      font-family: 'Patrick Hand', 'Noto Sans TC', sans-serif;
       background:
-        radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.28) 0%, transparent 40%),
-        radial-gradient(ellipse at 70% 60%, rgba(255, 255, 255, 0.2) 0%, transparent 45%),
-        linear-gradient(180deg, #1cc6f7 0%, #0ea5e9 50%, #067bb8 100%);
-      position: relative;
-      overflow: hidden;
-      border-top: 6px solid #72d543;
-      border-bottom: 6px solid #045b8a;
+        radial-gradient(circle at 20% 20%, #3a2d24 0%, #1d1612 65%, #120d0a 100%);
+      color: var(--chalk-white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
     }
 
-    .water-ripple-layer {
+    /* 木質外框 */
+    .wood-frame {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      border-radius: 22px;
+      padding: 16px;
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 220, 175, 0.04) 0px,
+          rgba(255, 220, 175, 0.04) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        linear-gradient(135deg, #8b4a26 0%, #6b3419 35%, #552813 70%, #7a3e1f 100%);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(255, 230, 195, 0.35),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.6);
+      border: 2px solid #3f1d0d;
+    }
+
+    @media (min-width: 640px) {
+      .wood-frame {
+        padding: 22px;
+        border-radius: 26px;
+      }
+    }
+
+    /* 綠黑板本體 */
+    .chalkboard {
+      position: relative;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 50% 45%, #2f4a3a 0%, #23382c 55%, #18271f 100%);
+      box-shadow:
+        inset 0 0 42px rgba(0, 0, 0, 0.6),
+        inset 0 2px 6px rgba(0, 0, 0, 0.45);
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .chalkboard {
+        padding: 22px 26px;
+      }
+    }
+
+    /* 粉筆灰質感疊層 */
+    .chalkboard::before {
+      content: "";
       position: absolute;
       inset: 0;
-      background-image:
-        radial-gradient(circle at 20px 20px, rgba(255, 255, 255, 0.16) 2px, transparent 3px),
-        radial-gradient(circle at 60px 50px, rgba(255, 255, 255, 0.14) 2px, transparent 3px);
-      background-size: 90px 70px;
-      animation: rippleDrift 6s linear infinite;
       pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.03) 2px, transparent 2px);
+      background-size: 38px 38px, 95px 95px;
+      background-position: 0 0, 19px 19px;
+      opacity: 0.7;
     }
 
-    @keyframes rippleDrift {
-      0% { transform: translateX(0) translateY(0); }
-      50% { transform: translateX(-18px) translateY(4px); }
-      100% { transform: translateX(0) translateY(0); }
+    /* 粉筆擦拭痕跡 */
+    .chalkboard::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 25% 30%, rgba(255, 255, 255, 0.055), transparent 55%),
+        radial-gradient(ellipse at 78% 72%, rgba(255, 255, 255, 0.05), transparent 52%);
     }
 
-    /* Floating lane rope (yellow & white segments) */
-    .lane-rope {
-      height: 10px;
-      border-radius: 999px;
-      background: repeating-linear-gradient(
-        90deg,
-        #ffde33 0px,
-        #ffde33 14px,
-        #f97316 14px,
-        #f97316 18px,
-        #ffffff 18px,
-        #ffffff 32px
-      );
-      box-shadow: 0 3px 5px rgba(0, 50, 90, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+    .chalk-text {
+      text-shadow: 0 0 2px rgba(255, 255, 255, 0.35), 1px 1px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .chalk-title {
+      font-family: 'Caveat', 'Noto Sans TC', cursive;
+      letter-spacing: 0.04em;
+    }
+
+    /* 粉筆按鈕樣式 */
+    .chalk-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid rgba(242, 244, 236, 0.45);
+      color: var(--chalk-white);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      backdrop-filter: blur(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .chalk-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(246, 231, 156, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .chalk-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .chalk-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .chalk-btn.active {
+      background: rgba(246, 231, 156, 0.2);
+      border-color: var(--chalk-yellow);
+      color: var(--chalk-yellow);
+      box-shadow: 0 0 12px rgba(246, 231, 156, 0.25);
+    }
+
+    .chalk-btn.skill-active {
+      background: rgba(247, 166, 161, 0.22);
+      border-color: var(--chalk-o);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(247, 166, 161, 0.5);
+      animation: pulseGlow 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    /* 棋盤外容器 */
+    .macro-board-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      gap: 10px;
       position: relative;
       z-index: 2;
     }
 
-    /* Lane starting number buttons */
-    .lane-num-btn {
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.5);
-    }
-    .lane-num-btn:hover {
-      transform: scale(1.1);
-    }
-    .lane-num-btn:active {
-      transform: translateY(2px) scale(0.95);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
-    }
-
-    /* Duck container & swimming bobbing animation */
-    .duck-runner {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      transition: left 0.55s cubic-bezier(0.34, 1.38, 0.64, 1);
-      z-index: 10;
-      width: 68px;
-      height: 62px;
-    }
     @media (min-width: 640px) {
-      .duck-runner {
-        width: 82px;
-        height: 74px;
+      .macro-grid {
+        gap: 14px;
       }
     }
 
-    .duck-bob {
-      animation: duckBob 1.8s ease-in-out infinite;
-    }
-    @keyframes duckBob {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-4px) rotate(2.5deg); }
-    }
-
-    /* Wrong answer wobble */
-    .duck-wobble {
-      animation: duckWobble 0.45s ease;
-    }
-    @keyframes duckWobble {
-      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
-      20% { transform: translate(-56%, -50%) rotate(-12deg); }
-      40% { transform: translate(-44%, -50%) rotate(12deg); }
-      60% { transform: translate(-54%, -50%) rotate(-8deg); }
-      80% { transform: translate(-46%, -50%) rotate(6deg); }
+    /* 單個子棋盤 */
+    .sub-board {
+      position: relative;
+      border-radius: 10px;
+      padding: 6px;
+      transition: all 0.25s ease;
+      background: rgba(0, 0, 0, 0.08);
+      border: 2px solid transparent;
     }
 
-    /* Water splash particles */
-    .splash-drop {
+    .sub-board.allowed {
+      border-color: rgba(246, 231, 156, 0.78);
+      background: rgba(246, 231, 156, 0.075);
+      box-shadow:
+        0 0 16px rgba(246, 231, 156, 0.28),
+        inset 0 0 10px rgba(246, 231, 156, 0.14);
+    }
+
+    .sub-board.dimmed {
+      opacity: 0.48;
+      filter: saturate(0.75);
+    }
+
+    .sub-board.won-x {
+      background: rgba(166, 180, 255, 0.08);
+      border-color: rgba(166, 180, 255, 0.35);
+    }
+
+    .sub-board.won-o {
+      background: rgba(247, 166, 161, 0.08);
+      border-color: rgba(247, 166, 161, 0.35);
+    }
+
+    .sub-board.eraser-target {
+      opacity: 1 !important;
+      filter: none !important;
+      border-color: rgba(247, 166, 161, 0.8) !important;
+      box-shadow: 0 0 14px rgba(247, 166, 161, 0.35);
+    }
+
+    .micro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+      outline: none;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .cell:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 6px;
+    }
+
+    .cell:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .cell.last-move {
+      background: rgba(246, 231, 156, 0.18);
+      border-radius: 6px;
+    }
+
+    .cell.erasable:hover {
+      background: rgba(247, 166, 161, 0.25) !important;
+      box-shadow: inset 0 0 8px rgba(247, 166, 161, 0.6);
+      border-radius: 6px;
+    }
+
+    /* 手繪大格線 SVG 覆蓋層 */
+    .board-lines-svg {
       position: absolute;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.92);
-      pointer-events: none;
-      z-index: 15;
-      animation: splashBurst 0.55s ease-out forwards;
-    }
-    @keyframes splashBurst {
-      0% { opacity: 1; transform: translate(0, 0) scale(1); }
-      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
-    }
-
-    /* Fluffy clouds */
-    .cloud-drift {
-      animation: cloudMove 28s linear infinite;
-    }
-    @keyframes cloudMove {
-      0% { transform: translateX(-10vw); }
-      100% { transform: translateX(110vw); }
-    }
-
-    /* Confetti canvas */
-    #confetti-canvas {
-      position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      z-index: 60;
+      z-index: 1;
     }
 
-    /* Finish island checkered flag wave */
-    .flag-wave {
-      transform-origin: left center;
-      animation: waveFlag 2s ease-in-out infinite;
-    }
-    @keyframes waveFlag {
-      0%, 100% { transform: skewY(0deg) scaleX(1); }
-      50% { transform: skewY(-5deg) scaleX(0.95); }
+    /* 粉筆劃線動畫 */
+    .chalk-draw {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: drawStroke 0.32s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
     }
 
-    /* Floating +30 popup */
-    .pts-pop {
+    .chalk-draw-slow {
+      stroke-dasharray: 460;
+      stroke-dashoffset: 460;
+      animation: drawStroke 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawStroke {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* 勝利大標記覆蓋 */
+    .sub-win-overlay {
       position: absolute;
-      font-weight: 900;
-      font-size: 1.1rem;
-      color: #fff24d;
-      text-shadow: 0 2px 0 #7b3200, 0 4px 8px rgba(0,0,0,0.4);
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
-      z-index: 25;
-      animation: ptsFloat 0.9s ease-out forwards;
+      z-index: 4;
+      background: rgba(25, 41, 32, 0.32);
+      border-radius: 8px;
     }
-    @keyframes ptsFloat {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
-      35% { transform: translate(-50%, -24px) scale(1.25); }
-      100% { opacity: 0; transform: translate(-50%, -50px) scale(1); }
+
+    /* 粒子畫布 */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* 底部粉筆槽裝飾 */
+    .chalk-tray {
+      margin: 10px auto 0;
+      width: 72%;
+      max-width: 420px;
+      height: 10px;
+      background: linear-gradient(180deg, #4b2410, #2c1408);
+      border-radius: 0 0 8px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 18px;
+      gap: 12px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .chalk-stick {
+      width: 28px;
+      height: 5px;
+      border-radius: 3px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     }
   </style>
 </head>
-<body class="relative flex flex-col items-center">
-  <!-- Confetti Layer -->
-  <canvas id="confetti-canvas"></canvas>
+<body>
 
-  <!-- Fluffy Sky Clouds -->
-  <div class="fixed top-0 left-0 w-full h-36 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-    <svg class="absolute top-3 w-28 opacity-90 cloud-drift" style="animation-duration: 34s;" viewBox="0 0 120 60">
-      <path d="M25 50 H95 A18 18 0 0 0 92 15 A24 24 0 0 0 48 12 A20 20 0 0 0 20 28 A14 14 0 0 0 25 50 Z" fill="#ffffff"/>
-    </svg>
-    <svg class="absolute top-12 w-24 opacity-80 cloud-drift" style="animation-duration: 42s; animation-delay: -18s;" viewBox="0 0 120 60">
-      <path d="M25 50 H95 A18 18 0 0 0 92 15 A24 24 0 0 0 48 12 A20 20 0 0 0 20 28 A14 14 0 0 0 25 50 Z" fill="#ffffff"/>
-    </svg>
+  <div class="wood-frame">
+    <div class="chalkboard">
+      <canvas id="confetti-canvas"></canvas>
+
+      <!-- 頂部標題與控制列 -->
+      <header class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-3 border-b border-white/15">
+        <div class="flex items-center gap-3">
+          <h1 class="chalk-title chalk-text text-3xl sm:text-4xl font-bold text-[#f6e79c] leading-none">
+            終極井字遊戲
+          </h1>
+          <span class="text-xs sm:text-sm px-2 py-0.5 rounded-full bg-white/10 border border-white/25 text-white/85">
+            黑板特別版
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button id="btn-mode-2p" class="chalk-btn active" onclick="setMode('2p')">雙人對戰</button>
+          <button id="btn-mode-ai" class="chalk-btn" onclick="setMode('ai')">挑戰 AI</button>
+          <select id="ai-level" class="chalk-btn bg-[#1f3227] hidden" onchange="state.aiLevel = this.value">
+            <option value="easy">簡單</option>
+            <option value="normal" selected>普通</option>
+            <option value="hard">聰明</option>
+          </select>
+          <button id="btn-special" class="chalk-btn" onclick="toggleSpecialMode()" title="開啟「破局粉筆」與「板擦」道具">
+            特殊模式：關
+          </button>
+          <button id="btn-sound" class="chalk-btn" onclick="toggleSound()" title="開關粉筆音效">🔊</button>
+          <button class="chalk-btn" onclick="toggleRules(true)">規則</button>
+        </div>
+      </header>
+
+      <!-- 主遊戲區：棋盤 + 側邊儀表板 -->
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[1fr_250px] gap-5 items-center">
+
+        <!-- 棋盤容器 -->
+        <div class="macro-board-wrap">
+          <!-- 黃色粉筆大格線 SVG -->
+          <svg class="board-lines-svg" viewBox="0 0 300 300" preserveAspectRatio="none">
+            <path d="M100 6 Q98 150 101 294" stroke="#f6e79c" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.88" />
+            <path d="M200 7 Q202 150 199 293" stroke="#f6e79c" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.88" />
+            <path d="M6 100 Q150 98 294 101" stroke="#f6e79c" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.88" />
+            <path d="M7 200 Q150 202 293 199" stroke="#f6e79c" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.88" />
+          </svg>
+
+          <!-- 9 個子棋盤由 JS 產生 -->
+          <div id="macro-grid" class="macro-grid"></div>
+        </div>
+
+        <!-- 側邊狀態與技能欄 -->
+        <aside class="flex flex-col gap-3">
+          <!-- 當前回合提示 -->
+          <div class="rounded-xl bg-black/20 border border-white/15 p-3.5 text-center">
+            <div class="text-xs text-white/65 tracking-wider uppercase mb-1">當前回合</div>
+            <div id="turn-indicator" class="text-2xl font-bold chalk-text flex items-center justify-center gap-2">
+              <span style="color: var(--chalk-x)">✕</span>
+              <span>玩家 X</span>
+            </div>
+            <div id="sub-status" class="text-xs sm:text-sm text-[#f6e79c] mt-1.5 min-h-[1.25rem]">
+              任意子棋盤皆可落子！
+            </div>
+          </div>
+
+          <!-- 特殊技能面板（開啟特殊模式後顯示） -->
+          <div id="skills-panel" class="hidden rounded-xl bg-black/20 border border-[#f6e79c]/35 p-3 space-y-2.5">
+            <div class="text-xs text-[#f6e79c] font-semibold tracking-wider flex items-center justify-between">
+              <span>✨ 特殊粉筆道具</span>
+              <span class="text-[11px] text-white/60">每局各 1 次</span>
+            </div>
+            <button id="btn-wildcard" class="chalk-btn w-full text-sm flex items-center justify-between" onclick="activateSkill('wildcard')">
+              <span>🌟 破局粉筆 (自由選格)</span>
+              <span id="wildcard-count" class="text-[#f6e79c] font-bold">1</span>
+            </button>
+            <button id="btn-eraser" class="chalk-btn w-full text-sm flex items-center justify-between" onclick="activateSkill('eraser')">
+              <span>🧽 板擦 (抹除對手一子)</span>
+              <span id="eraser-count" class="text-[#f7a6a1] font-bold">1</span>
+            </button>
+            <div id="skill-hint" class="text-[11px] text-white/75 text-center min-h-[1rem]"></div>
+          </div>
+
+          <!-- 戰績面板 -->
+          <div class="rounded-xl bg-black/20 border border-white/15 p-3.5">
+            <div class="text-xs text-white/65 text-center tracking-wider mb-2">黑板戰績</div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-lg bg-white/5 py-1.5">
+                <div class="text-xs" style="color: var(--chalk-x)">✕ 玩家 X</div>
+                <div id="score-x" class="text-xl font-bold chalk-text">0</div>
+              </div>
+              <div class="rounded-lg bg-white/5 py-1.5">
+                <div class="text-xs text-white/70">平手</div>
+                <div id="score-t" class="text-xl font-bold chalk-text">0</div>
+              </div>
+              <div class="rounded-lg bg-white/5 py-1.5">
+                <div id="label-o" class="text-xs" style="color: var(--chalk-o)">◯ 玩家 O</div>
+                <div id="score-o" class="text-xl font-bold chalk-text">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 操作按鈕 -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-undo" class="chalk-btn py-2" onclick="undoMove()" disabled>↩ 悔棋</button>
+            <button class="chalk-btn py-2" onclick="resetGame()">🔄 新一局</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 下方粉筆槽裝飾 -->
+    <div class="chalk-tray">
+      <div class="chalk-stick" style="background: #f2f4ec;"></div>
+      <div class="chalk-stick" style="background: #f6e79c; width: 22px;"></div>
+      <div class="chalk-stick" style="background: #a6b4ff; width: 18px;"></div>
+      <div class="chalk-stick" style="background: #f7a6a1; width: 20px;"></div>
+    </div>
   </div>
 
-  <!-- Main App Container -->
-  <div class="relative z-10 w-full max-w-6xl px-2 sm:px-4 pt-2 pb-6 flex flex-col gap-3">
-
-    <!-- ============ 1. TOP BAR: CONTROLS + TITLE + SCOREBOARD ============ -->
-    <header class="w-full flex flex-col md:flex-row items-center justify-between gap-3 pt-1">
-      <!-- Left: Utility Controls -->
-      <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 md:w-1/4">
-        <button id="mode-toggle-btn" type="button"
-          class="bg-white/95 hover:bg-amber-50 border-2 border-[#1158c4] text-[#1158c4] font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-md transition active:scale-95">
-          🎮 模式：快答競賽
-        </button>
-        <button id="sound-toggle-btn" type="button"
-          class="bg-white/95 hover:bg-amber-50 border-2 border-[#4ba920] text-[#2f7d0e] font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-md transition active:scale-95">
-          🔊 音效：開
-        </button>
-        <button id="reset-game-btn" type="button"
-          class="bg-[#e11d48] hover:bg-[#be123c] text-white font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-md border-2 border-white transition active:scale-95">
-          ↺ 重新比賽
-        </button>
+  <!-- 遊戲規則彈窗 -->
+  <div id="rules-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) toggleRules(false)">
+    <div class="wood-frame max-w-lg w-full">
+      <div class="chalkboard text-sm sm:text-base leading-relaxed space-y-3">
+        <div class="flex items-center justify-between border-b border-white/20 pb-2">
+          <h2 class="chalk-title text-2xl sm:text-3xl font-bold text-[#f6e79c]">遊戲規則說明</h2>
+          <button class="chalk-btn text-xs" onclick="toggleRules(false)">關閉 ✕</button>
+        </div>
+        <ul class="space-y-2 list-disc pl-5 text-white/90">
+          <li>棋盤由 <strong>9 個小井字棋盤</strong> 組成一個 3×3 的大棋盤。</li>
+          <li>你在某個小棋盤的 <strong>第 k 格</strong> 下子，對手下一手就<strong>必須</strong>在對應位置的<strong>第 k 個小棋盤</strong>下子（會以黃色粉筆框高亮提示）。</li>
+          <li>若被指定的小棋盤<strong>已分出勝負或已下滿</strong>，則對手獲得<strong>「自由行動」</strong>，可選擇任意未結束的小棋盤下子。</li>
+          <li>率先在大棋盤上將贏得的小棋盤連成<strong>橫、直、斜一線</strong>者獲勝！</li>
+          <li>開啟<strong>「特殊模式」</strong>後，雙方各擁有一次：
+            <br>• <strong>🌟 破局粉筆</strong>：忽略強制棋盤限制，自由落子在任一未結束的小棋盤。
+            <br>• <strong>🧽 板擦</strong>：抹除對手在未結束小棋盤上的任一顆棋子（消耗本回合）。
+          </li>
+        </ul>
       </div>
-
-      <!-- Center: 3D Cartoon Title Banner -->
-      <div class="text-center flex flex-col items-center md:w-2/4">
-        <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-wide leading-none select-none flex items-center gap-2">
-          <span class="title-3d-yellow">快答</span>
-          <span class="title-3d-green">鴨鴨賽跑</span>
-        </h1>
-        <div class="ribbon-blue mt-2 px-5 py-1 rounded-full text-white font-black text-sm sm:text-base tracking-wider">
-          快速答題・鴨鴨衝終點！
-        </div>
-      </div>
-
-      <!-- Right: Live Wooden Scoreboard ("計分板") -->
-      <aside class="wood-board p-2.5 w-full max-w-[240px] md:w-1/4">
-        <div class="text-center font-black text-[#7a4514] text-sm border-b-2 border-[#d7974f] pb-1 mb-1.5 tracking-wider">
-          🏆 計分板
-        </div>
-        <div id="scoreboard-list" class="flex flex-col gap-1 text-xs sm:text-sm font-black">
-          <!-- Dynamically updated by JS -->
-        </div>
-      </aside>
-    </header>
-
-    <!-- ============ 2. SWIMMING POOL RACE TRACK ============ -->
-    <section class="relative w-full rounded-3xl shadow-2xl border-4 border-[#61bd30] overflow-hidden pool-water flex">
-
-      <!-- Left Wooden Dock with Numbered Buttons (1-4) -->
-      <div class="wooden-dock w-14 sm:w-20 flex-shrink-0 flex flex-col justify-around items-center py-2 z-20 relative">
-        <button data-lane="0" class="lane-num-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-b from-red-400 to-red-600 border-2 border-white text-white text-xl sm:text-2xl font-black flex flex-col items-center justify-center leading-none" title="按 1 讓黃鴨前進">
-          <span>1</span>
-          <span class="text-[9px] font-bold opacity-90">+1</span>
-        </button>
-        <button data-lane="1" class="lane-num-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-b from-blue-400 to-blue-600 border-2 border-white text-white text-xl sm:text-2xl font-black flex flex-col items-center justify-center leading-none" title="按 2 讓藍鴨前進">
-          <span>2</span>
-          <span class="text-[9px] font-bold opacity-90">+1</span>
-        </button>
-        <button data-lane="2" class="lane-num-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-2 border-white text-white text-xl sm:text-2xl font-black flex flex-col items-center justify-center leading-none" title="按 3 讓綠鴨前進">
-          <span>3</span>
-          <span class="text-[9px] font-bold opacity-90">+1</span>
-        </button>
-        <button data-lane="3" class="lane-num-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-b from-purple-400 to-purple-600 border-2 border-white text-white text-xl sm:text-2xl font-black flex flex-col items-center justify-center leading-none" title="按 4 讓紫鴨前進">
-          <span>4</span>
-          <span class="text-[9px] font-bold opacity-90">+1</span>
-        </button>
-      </div>
-
-      <!-- 4 Swimming Lanes Field -->
-      <div id="race-field" class="relative flex-1 min-h-[290px] sm:min-h-[340px] flex flex-col justify-between py-2">
-        <div class="water-ripple-layer"></div>
-
-        <!-- Subtle Vertical Finish Line dashed indicator -->
-        <div class="absolute top-0 bottom-0 right-[12%] sm:right-[10%] border-r-4 border-dashed border-white/75 z-10 pointer-events-none"></div>
-
-        <!-- Lane 1 (Yellow Duck) -->
-        <div class="relative flex-1 flex items-center" id="lane-track-0">
-          <div id="duck-0" class="duck-runner" style="left: 9%;">
-            <div class="duck-bob w-full h-full">
-              <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
-                <!-- Water wake -->
-                <ellipse cx="48" cy="76" rx="34" ry="8" fill="#ffffff" opacity="0.55"/>
-                <!-- Tail -->
-                <path d="M16 52 Q8 44 18 42 L26 52 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
-                <!-- Body -->
-                <ellipse cx="48" cy="58" rx="30" ry="20" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
-                <!-- Wing -->
-                <path d="M34 54 Q52 46 60 58 Q48 70 34 62 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
-                <!-- Head -->
-                <circle cx="62" cy="34" r="20" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
-                <!-- Beak -->
-                <path d="M78 32 Q95 30 92 40 Q84 46 76 41 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
-                <!-- Red backward cap -->
-                <path d="M44 26 Q62 8 80 24 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
-                <path d="M44 26 L30 22 Q32 16 46 18 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
-                <circle cx="62" cy="14" r="3" fill="#ffffff"/>
-                <!-- Cool Black Sunglasses -->
-                <rect x="58" y="27" width="14" height="9" rx="3" fill="#111827"/>
-                <rect x="73" y="27" width="11" height="8" rx="3" fill="#111827"/>
-                <line x1="72" y1="30" x2="74" y2="30" stroke="#111827" stroke-width="2"/>
-                <line x1="48" y1="30" x2="58" y2="30" stroke="#111827" stroke-width="2.5"/>
-                <line x1="60" y1="29" x2="65" y2="34" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="lane-rope mx-1"></div>
-
-        <!-- Lane 2 (Blue Duck) -->
-        <div class="relative flex-1 flex items-center" id="lane-track-1">
-          <div id="duck-1" class="duck-runner" style="left: 9%;">
-            <div class="duck-bob w-full h-full" style="animation-delay: -0.4s;">
-              <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
-                <ellipse cx="48" cy="76" rx="34" ry="8" fill="#ffffff" opacity="0.55"/>
-                <path d="M16 52 Q8 44 18 42 L26 52 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
-                <ellipse cx="48" cy="58" rx="30" ry="20" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/>
-                <path d="M34 54 Q52 46 60 58 Q48 70 34 62 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
-                <circle cx="62" cy="34" r="20" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/>
-                <path d="M78 32 Q95 30 92 40 Q84 46 76 41 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
-                <!-- Eyes -->
-                <circle cx="68" cy="31" r="4" fill="#0f172a"/>
-                <circle cx="69.5" cy="29.5" r="1.5" fill="#ffffff"/>
-                <!-- Blue Cap -->
-                <path d="M44 24 Q62 7 80 23 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
-                <path d="M76 23 L90 25 Q86 19 76 18 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
-                <!-- Red Bow Tie -->
-                <polygon points="64,53 54,47 54,59" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
-                <polygon points="64,53 74,47 74,59" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
-                <circle cx="64" cy="53" r="3" fill="#b91c1c"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="lane-rope mx-1"></div>
-
-        <!-- Lane 3 (Green Duck) -->
-        <div class="relative flex-1 flex items-center" id="lane-track-2">
-          <div id="duck-2" class="duck-runner" style="left: 9%;">
-            <div class="duck-bob w-full h-full" style="animation-delay: -0.9s;">
-              <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
-                <ellipse cx="48" cy="76" rx="34" ry="8" fill="#ffffff" opacity="0.55"/>
-                <path d="M16 52 Q8 44 18 42 L26 52 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
-                <ellipse cx="48" cy="58" rx="30" ry="20" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
-                <path d="M34 54 Q52 46 60 58 Q48 70 34 62 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
-                <circle cx="62" cy="34" r="20" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
-                <path d="M78 32 Q95 30 92 40 Q84 46 76 41 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
-                <!-- Green Cap -->
-                <path d="M44 24 Q62 8 80 23 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
-                <path d="M75 23 L89 24 Q84 18 74 18 Z" fill="#15803d" stroke="#14532d" stroke-width="2"/>
-                <!-- Round Black Glasses -->
-                <circle cx="64" cy="31" r="6.5" fill="rgba(255,255,255,0.45)" stroke="#111827" stroke-width="2.4"/>
-                <circle cx="65" cy="31" r="2.6" fill="#111827"/>
-                <circle cx="77" cy="31" r="5.5" fill="rgba(255,255,255,0.45)" stroke="#111827" stroke-width="2.4"/>
-                <circle cx="77.5" cy="31" r="2.3" fill="#111827"/>
-                <line x1="70.5" y1="31" x2="72" y2="31" stroke="#111827" stroke-width="2"/>
-                <line x1="48" y1="31" x2="57.5" y2="31" stroke="#111827" stroke-width="2"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="lane-rope mx-1"></div>
-
-        <!-- Lane 4 (Purple Duck) -->
-        <div class="relative flex-1 flex items-center" id="lane-track-3">
-          <div id="duck-3" class="duck-runner" style="left: 9%;">
-            <div class="duck-bob w-full h-full" style="animation-delay: -1.3s;">
-              <svg viewBox="0 0 100 90" class="w-full h-full drop-shadow-md">
-                <ellipse cx="48" cy="76" rx="34" ry="8" fill="#ffffff" opacity="0.55"/>
-                <path d="M16 52 Q8 44 18 42 L26 52 Z" fill="#c084fc" stroke="#6b21a8" stroke-width="2"/>
-                <ellipse cx="48" cy="58" rx="30" ry="20" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/>
-                <path d="M34 54 Q52 46 60 58 Q48 70 34 62 Z" fill="#c084fc" stroke="#6b21a8" stroke-width="2"/>
-                <circle cx="62" cy="34" r="20" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/>
-                <path d="M78 32 Q95 30 92 40 Q84 46 76 41 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
-                <!-- Cute Eye + eyelash -->
-                <circle cx="69" cy="32" r="4" fill="#0f172a"/>
-                <circle cx="70.5" cy="30.5" r="1.5" fill="#ffffff"/>
-                <path d="M64 28 L66 30" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
-                <!-- Yellow Sun Hat with Flower -->
-                <ellipse cx="62" cy="22" rx="25" ry="6" fill="#facc15" stroke="#a16207" stroke-width="2"/>
-                <path d="M46 21 Q62 4 78 21 Z" fill="#fde047" stroke="#a16207" stroke-width="2"/>
-                <circle cx="48" cy="18" r="5" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
-                <circle cx="48" cy="18" r="2" fill="#fef08a"/>
-                <!-- Pearl Necklace -->
-                <g fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8">
-                  <circle cx="49" cy="50" r="3"/>
-                  <circle cx="55" cy="53" r="3"/>
-                  <circle cx="62" cy="54" r="3"/>
-                  <circle cx="69" cy="53" r="3"/>
-                  <circle cx="75" cy="50" r="3"/>
-                </g>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Grassy Finish Island with Checkered Flag & Red "終點" Banner -->
-      <div class="w-16 sm:w-24 flex-shrink-0 bg-gradient-to-b from-[#7cd841] to-[#469d1d] border-l-4 border-[#d7f5a3] relative flex flex-col items-center justify-center p-1 z-20 shadow-inner">
-        <!-- Checkered Flag -->
-        <svg viewBox="0 0 80 120" class="w-14 sm:w-20 h-auto -mt-4">
-          <!-- Pole -->
-          <rect x="8" y="10" width="7" height="104" rx="3" fill="#7c4514" stroke="#4f2908" stroke-width="1.5"/>
-          <circle cx="11.5" cy="10" r="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
-          <!-- Waving Checkered Flag -->
-          <g class="flag-wave">
-            <rect x="15" y="16" width="56" height="36" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-            <!-- Checkers -->
-            <rect x="15" y="16" width="14" height="12" fill="#1e293b"/>
-            <rect x="43" y="16" width="14" height="12" fill="#1e293b"/>
-            <rect x="29" y="28" width="14" height="12" fill="#1e293b"/>
-            <rect x="57" y="28" width="14" height="12" fill="#1e293b"/>
-            <rect x="15" y="40" width="14" height="12" fill="#1e293b"/>
-            <rect x="43" y="40" width="14" height="12" fill="#1e293b"/>
-          </g>
-        </svg>
-
-        <!-- Red Finish Banner -->
-        <div class="bg-[#dc2626] border-2 border-[#fef08a] text-white font-black text-xs sm:text-base px-2 sm:px-3 py-1 rounded-lg shadow-lg tracking-widest -mt-3">
-          終點
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 3. DUAL-MODE INTERACTION PANEL ============ -->
-    <section id="quiz-panel" class="w-full bg-white/95 backdrop-blur-sm rounded-3xl border-4 border-[#ffcf33] shadow-xl p-3 sm:p-5">
-      <!-- Mode 1: Quiz Race UI -->
-      <div id="quiz-mode-ui">
-        <!-- Top Row: Active Duck Turn Selector + Timer Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs sm:text-sm font-black text-slate-600">目前答題：</span>
-            <button data-select-duck="0" class="turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 transition">1 黃鴨</button>
-            <button data-select-duck="1" class="turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 transition">2 藍鴨</button>
-            <button data-select-duck="2" class="turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 transition">3 綠鴨</button>
-            <button data-select-duck="3" class="turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 transition">4 紫鴨</button>
-          </div>
-
-          <div class="flex items-center gap-2 min-w-[140px]">
-            <span class="text-xs font-black text-rose-600 whitespace-nowrap">⏱ <span id="timer-sec">15</span>s</span>
-            <div class="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
-              <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-1000 linear" style="width: 100%;"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Question Text -->
-        <div class="bg-[#eff6ff] border-2 border-[#93c5fd] rounded-2xl px-4 py-3 text-center mb-3">
-          <span id="q-counter" class="inline-block bg-[#2563eb] text-white text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">第 1 題</span>
-          <h2 id="question-text" class="text-lg sm:text-2xl font-black text-[#1e3a8a]">
-            題目載入中...
-          </h2>
-        </div>
-
-        <!-- 4 Multiple Choice Options -->
-        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <!-- Buttons generated dynamically -->
-        </div>
-
-        <!-- Instant Feedback Bar -->
-        <div class="mt-2.5 flex items-center justify-between min-h-[28px]">
-          <p id="quiz-feedback" class="text-sm sm:text-base font-black"></p>
-          <button id="next-q-btn" type="button" class="hidden bg-[#1158c4] hover:bg-[#0d469e] text-white font-black text-xs sm:text-sm px-4 py-1.5 rounded-full shadow transition active:scale-95">
-            下一題 →
-          </button>
-        </div>
-      </div>
-
-      <!-- Mode 2: Host / Teacher Manual Mode UI -->
-      <div id="host-mode-ui" class="hidden text-center py-2">
-        <h2 class="text-xl sm:text-2xl font-black text-[#1158c4] mb-1">🎤 老師 / 主持人手動模式</h2>
-        <p class="text-sm font-bold text-slate-600 mb-3">
-          點擊左側木頭碼頭的 <strong>1、2、3、4</strong> 按鈕，或直接按鍵盤數字鍵 <strong>1、2、3、4</strong>，即可讓對應鴨鴨前進並加 30 分！
-        </p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto">
-          <button data-lane="0" class="host-boost-btn py-3 rounded-2xl bg-gradient-to-b from-yellow-300 to-amber-500 border-2 border-amber-700 text-[#4a2200] font-black shadow-md active:scale-95 transition">
-            🦆 1 黃鴨前進
-          </button>
-          <button data-lane="1" class="host-boost-btn py-3 rounded-2xl bg-gradient-to-b from-sky-300 to-blue-500 border-2 border-blue-800 text-white font-black shadow-md active:scale-95 transition">
-            🦆 2 藍鴨前進
-          </button>
-          <button data-lane="2" class="host-boost-btn py-3 rounded-2xl bg-gradient-to-b from-emerald-300 to-green-600 border-2 border-green-800 text-white font-black shadow-md active:scale-95 transition">
-            🦆 3 綠鴨前進
-          </button>
-          <button data-lane="3" class="host-boost-btn py-3 rounded-2xl bg-gradient-to-b from-purple-300 to-purple-600 border-2 border-purple-800 text-white font-black shadow-md active:scale-95 transition">
-            🦆 4 紫鴨前進
-          </button>
-        </div>
-      </div>
-    </section>
+    </div>
   </div>
 
-  <!-- ============ 4. WINNER PODIUM MODAL ============ -->
-  <div id="winner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md bg-gradient-to-b from-[#fffdf2] to-[#ffefc2] border-4 border-[#ffcf33] rounded-3xl p-6 text-center shadow-2xl">
-      <div class="text-5xl mb-1">🏆</div>
-      <h2 id="winner-title" class="text-2xl sm:text-3xl font-black text-[#b45309] mb-1">冠軍誕生！</h2>
-      <p id="winner-subtitle" class="text-sm font-bold text-amber-800 mb-4">恭喜率先衝過終點線！</p>
-
-      <!-- Final Rankings List -->
-      <div id="final-rankings" class="flex flex-col gap-2 mb-5 text-left">
-        <!-- Populated dynamically -->
+  <!-- 勝利結算彈窗 -->
+  <div id="win-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-40">
+    <div class="wood-frame max-w-sm w-full">
+      <div class="chalkboard text-center space-y-4 py-6">
+        <div id="win-icon" class="text-6xl font-bold chalk-text"></div>
+        <h2 id="win-title" class="chalk-title text-3xl sm:text-4xl font-bold text-[#f6e79c]"></h2>
+        <p id="win-desc" class="text-white/80 text-sm"></p>
+        <div class="flex justify-center gap-3 pt-2">
+          <button class="chalk-btn active px-5 py-2" onclick="closeWinAndReset()">再玩一局</button>
+          <button class="chalk-btn px-4 py-2" onclick="document.getElementById('win-modal').classList.add('hidden'); document.getElementById('win-modal').classList.remove('flex');">檢視棋盤</button>
+        </div>
       </div>
-
-      <button id="play-again-btn" type="button"
-        class="w-full bg-gradient-to-r from-[#22c55e] to-[#16a34a] hover:brightness-105 text-white font-black text-lg py-3 rounded-full shadow-lg border-2 border-white transition active:scale-95">
-        🔄 再玩一次
-      </button>
     </div>
   </div>
 
   <script>
-    // =========================================================
-    // 1. Duck Roster & Quiz Question Bank (18 Traditional Chinese Qs)
-    // =========================================================
-    const DUCKS = [
-      { id: 0, name: '黃鴨', fullName: '紅帽墨鏡黃鴨', color: '#eab308', badgeBg: 'bg-red-500', emoji: '🐥' },
-      { id: 1, name: '藍鴨', fullName: '藍帽領結藍鴨', color: '#0284c7', badgeBg: 'bg-blue-500', emoji: '🦆' },
-      { id: 2, name: '綠鴨', fullName: '眼鏡綠帽綠鴨', color: '#16a34a', badgeBg: 'bg-emerald-500', emoji: '🦆' },
-      { id: 3, name: '紫鴨', fullName: '花草帽紫鴨', color: '#9333ea', badgeBg: 'bg-purple-500', emoji: '🦆' }
+    // ====== 遊戲狀態 ======
+    const WIN_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
     ];
 
-    const QUESTION_BANK = [
-      { q: '台灣最高的山峰是哪一座？', opts: ['阿里山', '玉山', '陽明山', '合歡山'], a: 1 },
-      { q: '太陽從哪一個方向升起？', opts: ['西方', '北方', '東方', '南方'], a: 2 },
-      { q: '彩虹一共有幾種主要顏色？', opts: ['5 種', '6 種', '7 種', '8 種'], a: 2 },
-      { q: '一年之中，哪一個月份的天數最少？', opts: ['1 月', '2 月', '4 月', '12 月'], a: 1 },
-      { q: '小蝌蚪長大後會變成什麼動物？', opts: ['小魚', '青蛙', '烏龜', '鴨子'], a: 1 },
-      { q: '聖誕節是每年的哪一天？', opts: ['12 月 24 日', '12 月 25 日', '12 月 31 日', '1 月 1 日'], a: 1 },
-      { q: '地球上最大的陸地動物是什麼？', opts: ['長頸鹿', '河馬', '非洲象', '犀牛'], a: 2 },
-      { q: '水的化學式是什麼？', opts: ['CO2', 'O2', 'H2O', 'NaCl'], a: 2 },
-      { q: '一小時等於多少分鐘？', opts: ['30 分鐘', '60 分鐘', '90 分鐘', '100 分鐘'], a: 1 },
-      { q: '下列哪一種水果是黃色的？', opts: ['草莓', '藍莓', '香蕉', '奇異果'], a: 2 },
-      { q: '哪一顆星球離太陽最近？', opts: ['火星', '金星', '水星', '地球'], a: 2 },
-      { q: '蜂蜜是由什麼昆蟲釀造出來的？', opts: ['螞蟻', '蜜蜂', '蝴蝶', '瓢蟲'], a: 1 },
-      { q: '奧運會通常是每幾年舉辦一次？', opts: ['2 年', '3 年', '4 年', '5 年'], a: 2 },
-      { q: '「12 + 18」等於多少？', opts: ['28', '30', '32', '26'], a: 1 },
-      { q: '三角形的內角總和是多少度？', opts: ['90 度', '180 度', '270 度', '360 度'], a: 1 },
-      { q: '熊貓最喜歡吃的食物是什麼？', opts: ['紅蘿蔔', '竹子', '香蕉', '魚'], a: 1 },
-      { q: '台灣的高鐵是從哪裡到哪裡（目前南端終點）？', opts: ['台北到台中', '南港到左營', '基隆到屏東', '台北到花蓮'], a: 1 },
-      { q: '鴨子的叫聲通常怎麼形容？', opts: ['喵喵', '汪汪', '呱呱', '哞哞'], a: 2 }
-    ];
+    const state = {
+      boards: Array.from({ length: 9 }, () => Array(9).fill(null)),
+      macroWinners: Array(9).fill(null), // 'X' | 'O' | 'T' | null
+      currentPlayer: 'X',
+      nextBoard: null, // 0..8 或 null 代表自由行動
+      gameOver: false,
+      winner: null,
+      lastMove: null, // { b, c }
+      mode: '2p', // '2p' | 'ai'
+      aiLevel: 'normal',
+      specialMode: false,
+      soundEnabled: true,
+      skills: {
+        X: { wildcard: 1, eraser: 1 },
+        O: { wildcard: 1, eraser: 1 }
+      },
+      activeSkill: null, // 'wildcard' | 'eraser' | null
+      history: [],
+      scores: { X: 0, O: 0, T: 0 },
+      aiThinking: false
+    };
 
-    const STEPS_TO_WIN = 6; // 6 advances to cross the finish line (180 pts max)
-    const START_LEFT = 9;   // %
-    const FINISH_LEFT = 86; // %
-    const POINTS_PER_STEP = 30;
-    const QUESTION_TIME = 15;
-
-    // =========================================================
-    // 2. Game State
-    // =========================================================
-    let steps = [0, 0, 0, 0];
-    let scores = [0, 0, 0, 0];
-    let mode = 'quiz'; // 'quiz' or 'host'
-    let activeDuckIdx = 0;
-    let soundEnabled = true;
-    let gameOver = false;
-    let shuffledQuestions = [];
-    let qIndex = 0;
-    let timerVal = QUESTION_TIME;
-    let timerInterval = null;
-    let questionAnswered = false;
+    // ====== Web Audio API 粉筆音效 ======
     let audioCtx = null;
-
-    // DOM Elements
-    const scoreboardList = document.getElementById('scoreboard-list');
-    const modeToggleBtn = document.getElementById('mode-toggle-btn');
-    const soundToggleBtn = document.getElementById('sound-toggle-btn');
-    const resetGameBtn = document.getElementById('reset-game-btn');
-    const quizModeUI = document.getElementById('quiz-mode-ui');
-    const hostModeUI = document.getElementById('host-mode-ui');
-    const questionText = document.getElementById('question-text');
-    const qCounter = document.getElementById('q-counter');
-    const optionsContainer = document.getElementById('options-container');
-    const quizFeedback = document.getElementById('quiz-feedback');
-    const nextQBtn = document.getElementById('next-q-btn');
-    const timerSec = document.getElementById('timer-sec');
-    const timerBar = document.getElementById('timer-bar');
-    const winnerModal = document.getElementById('winner-modal');
-
-    // =========================================================
-    // 3. Web Audio API Sound Effects
-    // =========================================================
-    function ensureAudio() {
+    function getAudioCtx() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
     }
 
-    function playQuack() {
-      if (!soundEnabled) return;
-      try {
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(620, t);
-        osc.frequency.exponentialRampToValueAtTime(340, t + 0.14);
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1100, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.17);
-      } catch (e) {}
+    function playChalkScratch() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const duration = 0.085;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize) * 0.45;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1800 + Math.random() * 500;
+      filter.Q.value = 2.2;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start();
     }
 
-    function playCorrect() {
-      if (!soundEnabled) return;
-      try {
-        ensureAudio();
-        if (!audioCtx) return;
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          const t = audioCtx.currentTime + i * 0.07;
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.12, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(t);
-          osc.stop(t + 0.26);
-        });
-      } catch (e) {}
-    }
-
-    function playWrong() {
-      if (!soundEnabled) return;
-      try {
-        ensureAudio();
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const t = audioCtx.currentTime;
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(200, t);
-        osc.frequency.linearRampToValueAtTime(135, t + 0.25);
-        gain.gain.setValueAtTime(0.14, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    function playWinChime(isGrand = false) {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = isGrand ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + i * 0.09;
+        gain.gain.setValueAtTime(0.12, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.3);
-      } catch (e) {}
-    }
-
-    function playFanfare() {
-      if (!soundEnabled) return;
-      try {
-        ensureAudio();
-        if (!audioCtx) return;
-        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          const t = audioCtx.currentTime + i * 0.11;
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.16, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(t);
-          osc.stop(t + 0.36);
-        });
-      } catch (e) {}
-    }
-
-    // =========================================================
-    // 4. Visual FX: Splash Particles & Confetti
-    // =========================================================
-    function spawnSplash(laneIdx) {
-      const duckEl = document.getElementById(`duck-${laneIdx}`);
-      const track = document.getElementById(`lane-track-${laneIdx}`);
-      if (!duckEl || !track) return;
-      const leftPct = parseFloat(duckEl.style.left) || START_LEFT;
-
-      for (let i = 0; i < 8; i++) {
-        const drop = document.createElement('span');
-        drop.className = 'splash-drop';
-        const size = 5 + Math.random() * 6;
-        drop.style.width = `${size}px`;
-        drop.style.height = `${size}px`;
-        drop.style.left = `${leftPct}%`;
-        drop.style.top = '58%';
-        drop.style.setProperty('--dx', `${(Math.random() - 0.8) * 44}px`);
-        drop.style.setProperty('--dy', `${-14 - Math.random() * 24}px`);
-        track.appendChild(drop);
-        setTimeout(() => drop.remove(), 580);
-      }
-
-      // Floating +30 popup
-      const pop = document.createElement('span');
-      pop.className = 'pts-pop';
-      pop.textContent = `+${POINTS_PER_STEP}`;
-      pop.style.left = `${leftPct}%`;
-      pop.style.top = '22%';
-      track.appendChild(pop);
-      setTimeout(() => pop.remove(), 920);
-    }
-
-    const confettiCanvas = document.getElementById('confetti-canvas');
-    const cCtx = confettiCanvas.getContext('2d');
-    let confettiParticles = [];
-    let confettiRaf = null;
-
-    function launchConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-      const colors = ['#facc15', '#ef4444', '#3b82f6', '#22c55e', '#a855f7', '#ffffff'];
-      for (let i = 0; i < 95; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 5 + Math.random() * 9;
-        confettiParticles.push({
-          x: window.innerWidth / 2,
-          y: window.innerHeight * 0.42,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4,
-          size: 6 + Math.random() * 7,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rot: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 14,
-          alpha: 1
-        });
-      }
-      if (!confettiRaf) tickConfetti();
-    }
-
-    function tickConfetti() {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      confettiParticles = confettiParticles.filter(p => p.alpha > 0.02);
-      confettiParticles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.24;
-        p.vx *= 0.99;
-        p.rot += p.vRot;
-        p.alpha -= 0.012;
-        cCtx.save();
-        cCtx.globalAlpha = Math.max(0, p.alpha);
-        cCtx.translate(p.x, p.y);
-        cCtx.rotate((p.rot * Math.PI) / 180);
-        cCtx.fillStyle = p.color;
-        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-        cCtx.restore();
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.36);
       });
-      if (confettiParticles.length > 0) {
-        confettiRaf = requestAnimationFrame(tickConfetti);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+    }
+
+    // ====== SVG 手繪粉筆標記產生器 ======
+    function createMarkSVG(player, isLarge = false) {
+      const strokeWidth = isLarge ? 10 : 7.5;
+      const cls = isLarge ? 'chalk-draw-slow' : 'chalk-draw';
+      if (player === 'X') {
+        return `
+          <svg viewBox="0 0 100 100" class="${isLarge ? 'w-4/5 h-4/5' : 'w-[76%] h-[76%]'}">
+            <path d="M22 20 Q50 48 79 81" stroke="#a6b4ff" stroke-width="${strokeWidth}" stroke-linecap="round" fill="none" class="${cls}" />
+            <path d="M78 21 Q51 50 21 79" stroke="#a6b4ff" stroke-width="${strokeWidth}" stroke-linecap="round" fill="none" class="${cls}" style="animation-delay: 0.08s" />
+          </svg>
+        `;
+      } else if (player === 'O') {
+        return `
+          <svg viewBox="0 0 100 100" class="${isLarge ? 'w-4/5 h-4/5' : 'w-[76%] h-[76%]'}">
+            <path d="M50 18 C72 17, 84 32, 82 51 C81 71, 67 84, 49 82 C29 81, 17 67, 19 48 C20 30, 33 19, 53 19" stroke="#f7a6a1" stroke-width="${strokeWidth}" stroke-linecap="round" fill="none" class="${cls}" />
+          </svg>
+        `;
       } else {
-        confettiRaf = null;
+        // 平手斜線
+        return `
+          <svg viewBox="0 0 100 100" class="w-4/5 h-4/5">
+            <path d="M18 82 L82 18" stroke="rgba(242,244,236,0.55)" stroke-width="8" stroke-linecap="round" class="chalk-draw-slow" />
+          </svg>
+        `;
       }
     }
 
-    // =========================================================
-    // 5. Core Game Rendering & Movement
-    // =========================================================
-    function updateScoreboard() {
-      const ranked = DUCKS.map((d, i) => ({ ...d, score: scores[i], step: steps[i] }))
-        .sort((a, b) => b.score - a.score || a.id - b.id);
-
-      scoreboardList.innerHTML = ranked.map((d, rankIdx) => `
-        <div class="flex items-center justify-between bg-white/80 rounded-lg px-2 py-0.5 border border-[#e6c68a]">
-          <div class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded-full ${d.badgeBg} text-white text-[10px] font-black flex items-center justify-center">${rankIdx + 1}</span>
-            <span class="text-[#5a330e]">${d.name}</span>
-          </div>
-          <span class="text-[#b45309] font-black">${d.score} 分</span>
-        </div>
-      `).join('');
+    // ====== 勝負判斷 ======
+    function checkWinner(cells) {
+      for (const [a, b, c] of WIN_LINES) {
+        if (cells[a] && cells[a] !== 'T' && cells[a] === cells[b] && cells[a] === cells[c]) {
+          return cells[a];
+        }
+      }
+      if (cells.every(cell => cell !== null)) return 'T';
+      return null;
     }
 
-    function updateTurnButtons() {
-      document.querySelectorAll('.turn-btn').forEach(btn => {
-        const idx = Number(btn.dataset.selectDuck);
-        if (idx === activeDuckIdx) {
-          btn.className = `turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 border-slate-800 scale-105 shadow-md text-white ${DUCKS[idx].badgeBg}`;
-        } else {
-          btn.className = 'turn-btn px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition';
-        }
+    function isBoardAllowed(b) {
+      if (state.gameOver || state.macroWinners[b] !== null) return false;
+      if (state.activeSkill === 'wildcard') return true;
+      if (state.nextBoard === null) return true;
+      return state.nextBoard === b;
+    }
+
+    // ====== 快照 (悔棋用) ======
+    function pushHistory() {
+      state.history.push({
+        boards: state.boards.map(b => [...b]),
+        macroWinners: [...state.macroWinners],
+        currentPlayer: state.currentPlayer,
+        nextBoard: state.nextBoard,
+        lastMove: state.lastMove ? { ...state.lastMove } : null,
+        skills: JSON.parse(JSON.stringify(state.skills))
       });
     }
 
-    function advanceDuck(laneIdx) {
-      if (gameOver) return;
-      steps[laneIdx] = Math.min(STEPS_TO_WIN, steps[laneIdx] + 1);
-      scores[laneIdx] += POINTS_PER_STEP;
+    function undoMove() {
+      if (state.history.length === 0 || state.aiThinking) return;
+      // AI 模式一次退兩步回到玩家回合
+      const steps = (state.mode === 'ai' && state.history.length >= 2 && state.currentPlayer === 'X') ? 2 : 1;
+      let snap = null;
+      for (let i = 0; i < steps; i++) {
+        if (state.history.length > 0) snap = state.history.pop();
+      }
+      if (!snap) return;
+      state.boards = snap.boards;
+      state.macroWinners = snap.macroWinners;
+      state.currentPlayer = snap.currentPlayer;
+      state.nextBoard = snap.nextBoard;
+      state.lastMove = snap.lastMove;
+      state.skills = snap.skills;
+      state.gameOver = false;
+      state.winner = null;
+      state.activeSkill = null;
+      render();
+    }
 
-      const duckEl = document.getElementById(`duck-${laneIdx}`);
-      const newLeft = START_LEFT + ((FINISH_LEFT - START_LEFT) * (steps[laneIdx] / STEPS_TO_WIN));
-      if (duckEl) duckEl.style.left = `${newLeft}%`;
+    // ====== 下子 / 道具邏輯 ======
+    function handleCellClick(b, c) {
+      if (state.gameOver || state.aiThinking) return;
+      if (state.mode === 'ai' && state.currentPlayer === 'O') return;
 
-      spawnSplash(laneIdx);
-      playQuack();
-      updateScoreboard();
+      // 處理板擦技能
+      if (state.activeSkill === 'eraser') {
+        const opp = state.currentPlayer === 'X' ? 'O' : 'X';
+        if (state.macroWinners[b] !== null || state.boards[b][c] !== opp) return;
+        pushHistory();
+        state.boards[b][c] = null;
+        state.skills[state.currentPlayer].eraser -= 1;
+        state.activeSkill = null;
+        state.lastMove = { b, c };
+        playChalkScratch();
+        state.nextBoard = state.macroWinners[c] === null ? c : null;
+        state.currentPlayer = opp;
+        render();
+        if (state.mode === 'ai' && state.currentPlayer === 'O') triggerAI();
+        return;
+      }
 
-      if (steps[laneIdx] >= STEPS_TO_WIN) {
-        triggerVictory(laneIdx);
+      if (!isBoardAllowed(b)) return;
+      if (state.boards[b][c] !== null) return;
+
+      makeMove(b, c, state.activeSkill === 'wildcard');
+    }
+
+    function makeMove(b, c, usedWildcard = false) {
+      pushHistory();
+      state.boards[b][c] = state.currentPlayer;
+      state.lastMove = { b, c };
+
+      if (usedWildcard) {
+        state.skills[state.currentPlayer].wildcard -= 1;
+      }
+      state.activeSkill = null;
+
+      playChalkScratch();
+
+      // 檢查子棋盤勝負
+      const subWin = checkWinner(state.boards[b]);
+      if (subWin) {
+        state.macroWinners[b] = subWin;
+        if (subWin !== 'T') playWinChime(false);
+      }
+
+      // 檢查大棋盤勝負
+      const macroWin = checkWinner(state.macroWinners);
+      if (macroWin) {
+        state.gameOver = true;
+        state.winner = macroWin;
+        state.scores[macroWin] += 1;
+        playWinChime(true);
+        launchConfetti(macroWin);
+        render();
+        showWinModal(macroWin);
+        return;
+      }
+
+      // 決定對手下一手強制棋盤
+      state.nextBoard = state.macroWinners[c] === null ? c : null;
+      state.currentPlayer = state.currentPlayer === 'X' ? 'O' : 'X';
+      render();
+
+      if (state.mode === 'ai' && state.currentPlayer === 'O' && !state.gameOver) {
+        triggerAI();
       }
     }
 
-    function wobbleDuck(laneIdx) {
-      const duckEl = document.getElementById(`duck-${laneIdx}`);
-      if (!duckEl) return;
-      duckEl.classList.remove('duck-wobble');
-      void duckEl.offsetWidth;
-      duckEl.classList.add('duck-wobble');
-      setTimeout(() => duckEl.classList.remove('duck-wobble'), 460);
+    // ====== 特殊道具控制 ======
+    function toggleSpecialMode() {
+      state.specialMode = !state.specialMode;
+      state.activeSkill = null;
+      const btn = document.getElementById('btn-special');
+      btn.textContent = `特殊模式：${state.specialMode ? '開' : '關'}`;
+      btn.classList.toggle('active', state.specialMode);
+      document.getElementById('skills-panel').classList.toggle('hidden', !state.specialMode);
+      render();
     }
 
-    function triggerVictory(winnerIdx) {
-      gameOver = true;
-      clearInterval(timerInterval);
-      playFanfare();
-      launchConfetti();
-
-      const winner = DUCKS[winnerIdx];
-      document.getElementById('winner-title').textContent = `🎉 ${winner.fullName} 奪冠！`;
-      document.getElementById('winner-subtitle').textContent = `太棒了！${winner.name} 率先衝過終點線！`;
-
-      const ranked = DUCKS.map((d, i) => ({ ...d, score: scores[i] }))
-        .sort((a, b) => b.score - a.score || (a.id === winnerIdx ? -1 : 1));
-      const medals = ['🥇', '🥈', '🥉', '4️⃣'];
-
-      document.getElementById('final-rankings').innerHTML = ranked.map((d, i) => `
-        <div class="flex items-center justify-between bg-white rounded-xl px-3.5 py-2 border-2 ${i === 0 ? 'border-amber-400 shadow-md' : 'border-amber-200'}">
-          <div class="flex items-center gap-2 font-black text-slate-800">
-            <span class="text-xl">${medals[i]}</span>
-            <span>${d.fullName}</span>
-          </div>
-          <span class="font-black text-[#b45309]">${d.score} 分</span>
-        </div>
-      `).join('');
-
-      winnerModal.classList.remove('hidden');
-      winnerModal.classList.add('flex');
+    function activateSkill(skill) {
+      if (state.gameOver || state.aiThinking) return;
+      if (state.mode === 'ai' && state.currentPlayer === 'O') return;
+      if (state.skills[state.currentPlayer][skill] <= 0) return;
+      state.activeSkill = state.activeSkill === skill ? null : skill;
+      render();
     }
 
-    // =========================================================
-    // 6. Quiz Mode Logic
-    // =========================================================
-    function shuffleQuestions() {
-      shuffledQuestions = [...QUESTION_BANK];
-      for (let i = shuffledQuestions.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffledQuestions[i], shuffledQuestions[j]] = [shuffledQuestions[j], shuffledQuestions[i]];
-      }
-      qIndex = 0;
-    }
-
-    function loadQuestion() {
-      if (gameOver) return;
-      clearInterval(timerInterval);
-      questionAnswered = false;
-      quizFeedback.textContent = '';
-      nextQBtn.classList.add('hidden');
-
-      if (qIndex >= shuffledQuestions.length) shuffleQuestions();
-      const qObj = shuffledQuestions[qIndex];
-      qCounter.textContent = `第 ${qIndex + 1} 題`;
-      questionText.textContent = qObj.q;
-
-      const labels = ['A', 'B', 'C', 'D'];
-      optionsContainer.innerHTML = '';
-      qObj.opts.forEach((opt, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'bg-white hover:bg-sky-50 border-2 border-sky-300 text-slate-800 font-black text-base sm:text-lg py-2.5 px-4 rounded-2xl shadow-sm transition active:scale-95 text-left flex items-center gap-2';
-        btn.innerHTML = `<span class="w-7 h-7 rounded-full bg-sky-500 text-white text-sm flex items-center justify-center flex-shrink-0">${labels[idx]}</span><span>${opt}</span>`;
-        btn.addEventListener('click', () => handleAnswer(idx, qObj.a, btn));
-        optionsContainer.appendChild(btn);
-      });
-
-      // Start countdown timer
-      timerVal = QUESTION_TIME;
-      timerSec.textContent = timerVal;
-      timerBar.style.width = '100%';
-      timerInterval = setInterval(() => {
-        if (gameOver || questionAnswered || mode !== 'quiz') return;
-        timerVal -= 1;
-        timerSec.textContent = Math.max(0, timerVal);
-        timerBar.style.width = `${(timerVal / QUESTION_TIME) * 100}%`;
-        if (timerVal <= 0) {
-          clearInterval(timerInterval);
-          questionAnswered = true;
-          playWrong();
-          wobbleDuck(activeDuckIdx);
-          quizFeedback.textContent = `⏰ 時間到！正確答案是「${qObj.opts[qObj.a]}」`;
-          quizFeedback.className = 'text-sm sm:text-base font-black text-rose-600';
-          nextQBtn.classList.remove('hidden');
-        }
-      }, 1000);
-    }
-
-    function handleAnswer(selectedIdx, correctIdx, btn) {
-      if (questionAnswered || gameOver) return;
-      questionAnswered = true;
-      clearInterval(timerInterval);
-
-      const allBtns = optionsContainer.querySelectorAll('button');
-      allBtns.forEach((b, i) => {
-        b.disabled = true;
-        if (i === correctIdx) {
-          b.className = 'bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-black text-base sm:text-lg py-2.5 px-4 rounded-2xl shadow-sm text-left flex items-center gap-2';
-        }
-      });
-
-      if (selectedIdx === correctIdx) {
-        playCorrect();
-        quizFeedback.textContent = `🎉 答對了！${DUCKS[activeDuckIdx].name} 前進並獲得 +${POINTS_PER_STEP} 分！`;
-        quizFeedback.className = 'text-sm sm:text-base font-black text-emerald-600';
-        advanceDuck(activeDuckIdx);
-      } else {
-        playWrong();
-        wobbleDuck(activeDuckIdx);
-        btn.className = 'bg-rose-100 border-2 border-rose-500 text-rose-900 font-black text-base sm:text-lg py-2.5 px-4 rounded-2xl shadow-sm text-left flex items-center gap-2';
-        quizFeedback.textContent = `❌ 答錯囉！換下一隻鴨鴨挑戰！`;
-        quizFeedback.className = 'text-sm sm:text-base font-black text-rose-600';
-      }
-
-      if (!gameOver) {
-        nextQBtn.classList.remove('hidden');
-      }
+    // ====== 模式切換與重開 ======
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById('btn-mode-2p').classList.toggle('active', mode === '2p');
+      document.getElementById('btn-mode-ai').classList.toggle('active', mode === 'ai');
+      document.getElementById('ai-level').classList.toggle('hidden', mode !== 'ai');
+      document.getElementById('label-o').textContent = mode === 'ai' ? '◯ AI 電腦' : '◯ 玩家 O';
+      resetGame();
     }
 
     function resetGame() {
-      steps = [0, 0, 0, 0];
-      scores = [0, 0, 0, 0];
-      activeDuckIdx = 0;
-      gameOver = false;
-      clearInterval(timerInterval);
-
-      for (let i = 0; i < 4; i++) {
-        const duckEl = document.getElementById(`duck-${i}`);
-        if (duckEl) duckEl.style.left = `${START_LEFT}%`;
-      }
-
-      winnerModal.classList.add('hidden');
-      winnerModal.classList.remove('flex');
-      updateScoreboard();
-      updateTurnButtons();
-      shuffleQuestions();
-      if (mode === 'quiz') {
-        loadQuestion();
-      }
+      state.boards = Array.from({ length: 9 }, () => Array(9).fill(null));
+      state.macroWinners = Array(9).fill(null);
+      state.currentPlayer = 'X';
+      state.nextBoard = null;
+      state.gameOver = false;
+      state.winner = null;
+      state.lastMove = null;
+      state.activeSkill = null;
+      state.history = [];
+      state.aiThinking = false;
+      state.skills = {
+        X: { wildcard: 1, eraser: 1 },
+        O: { wildcard: 1, eraser: 1 }
+      };
+      render();
     }
 
-    // =========================================================
-    // 7. Event Listeners
-    // =========================================================
-    // Left dock manual boost buttons (works in BOTH modes!)
-    document.querySelectorAll('[data-lane]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const laneIdx = Number(btn.dataset.lane);
-        advanceDuck(laneIdx);
-      });
-    });
-
-    // Keyboard shortcuts: 1, 2, 3, 4 to boost ducks manually
-    window.addEventListener('keydown', (e) => {
-      if (['1', '2', '3', '4'].includes(e.key) && !gameOver) {
-        advanceDuck(Number(e.key) - 1);
-      }
-    });
-
-    // Select active duck for quiz turn
-    document.querySelectorAll('.turn-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeDuckIdx = Number(btn.dataset.selectDuck);
-        updateTurnButtons();
-      });
-    });
-
-    nextQBtn.addEventListener('click', () => {
-      qIndex += 1;
-      activeDuckIdx = (activeDuckIdx + 1) % 4;
-      updateTurnButtons();
-      loadQuestion();
-    });
-
-    modeToggleBtn.addEventListener('click', () => {
-      if (mode === 'quiz') {
-        mode = 'host';
-        modeToggleBtn.textContent = '🎤 模式：手動主持';
-        quizModeUI.classList.add('hidden');
-        hostModeUI.classList.remove('hidden');
-        clearInterval(timerInterval);
-      } else {
-        mode = 'quiz';
-        modeToggleBtn.textContent = '🎮 模式：快答競賽';
-        hostModeUI.classList.add('hidden');
-        quizModeUI.classList.remove('hidden');
-        if (!gameOver) loadQuestion();
-      }
-    });
-
-    soundToggleBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
-      if (soundEnabled) playQuack();
-    });
-
-    resetGameBtn.addEventListener('click', resetGame);
-    document.getElementById('play-again-btn').addEventListener('click', resetGame);
-
-    window.addEventListener('DOMContentLoaded', () => {
+    function closeWinAndReset() {
+      const m = document.getElementById('win-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
       resetGame();
-    });
+    }
+
+    function showWinModal(winner) {
+      const modal = document.getElementById('win-modal');
+      const icon = document.getElementById('win-icon');
+      const title = document.getElementById('win-title');
+      const desc = document.getElementById('win-desc');
+
+      if (winner === 'X') {
+        icon.innerHTML = '<span style="color: var(--chalk-x)">✕</span>';
+        title.textContent = '玩家 X 獲勝！';
+        desc.textContent = '完美的粉筆佈局，成功連成一線！';
+      } else if (winner === 'O') {
+        icon.innerHTML = '<span style="color: var(--chalk-o)">◯</span>';
+        title.textContent = state.mode === 'ai' ? 'AI 電腦獲勝！' : '玩家 O 獲勝！';
+        desc.textContent = state.mode === 'ai' ? '差一點就贏了，再挑戰一次吧！' : '精彩的逆轉勝，恭喜！';
+      } else {
+        icon.innerHTML = '<span class="text-white/80">＝</span>';
+        title.textContent = '雙方平手！';
+        desc.textContent = '勢均力敵的精彩對決！';
+      }
+
+      setTimeout(() => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }, 450);
+    }
+
+    function toggleRules(show) {
+      const modal = document.getElementById('rules-modal');
+      modal.classList.toggle('hidden', !show);
+      modal.classList.toggle('flex', show);
+    }
+
+    // ====== AI 電腦思考邏輯 ======
+    function getValidMoves() {
+      const moves = [];
+      for (let b = 0; b < 9; b++) {
+        if (!isBoardAllowed(b)) continue;
+        for (let c = 0; c < 9; c++) {
+          if (state.boards[b][c] === null) moves.push({ b, c });
+        }
+      }
+      return moves;
+    }
+
+    function triggerAI() {
+      state.aiThinking = true;
+      render();
+      setTimeout(() => {
+        const moves = getValidMoves();
+        if (moves.length === 0) {
+          state.aiThinking = false;
+          return;
+        }
+        let chosen = moves[Math.floor(Math.random() * moves.length)];
+
+        if (state.aiLevel !== 'easy') {
+          let bestScore = -Infinity;
+          for (const mv of moves) {
+            let score = Math.random() * (state.aiLevel === 'normal' ? 3 : 0.8);
+            // 1. 嘗試直接贏下小棋盤
+            state.boards[mv.b][mv.c] = 'O';
+            if (checkWinner(state.boards[mv.b]) === 'O') {
+              score += 100;
+              state.macroWinners[mv.b] = 'O';
+              if (checkWinner(state.macroWinners) === 'O') score += 10000;
+              state.macroWinners[mv.b] = null;
+            }
+            state.boards[mv.b][mv.c] = null;
+
+            // 2. 阻擋對手贏下小棋盤
+            state.boards[mv.b][mv.c] = 'X';
+            if (checkWinner(state.boards[mv.b]) === 'X') score += 60;
+            state.boards[mv.b][mv.c] = null;
+
+            // 3. 偏好中心格
+            if (mv.c === 4) score += 8;
+            if (mv.b === 4) score += 6;
+
+            // 4. 避免把對手送到已滿/已贏棋盤（自由行動）
+            if (state.aiLevel === 'hard' && state.macroWinners[mv.c] !== null) {
+              score -= 22;
+            }
+
+            if (score > bestScore) {
+              bestScore = score;
+              chosen = mv;
+            }
+          }
+        }
+
+        state.aiThinking = false;
+        makeMove(chosen.b, chosen.c, false);
+      }, 480);
+    }
+
+    // ====== 畫面渲染 ======
+    function render() {
+      const macroGrid = document.getElementById('macro-grid');
+      macroGrid.innerHTML = '';
+
+      const isEraser = state.activeSkill === 'eraser';
+      const opp = state.currentPlayer === 'X' ? 'O' : 'X';
+
+      for (let b = 0; b < 9; b++) {
+        const sub = document.createElement('div');
+        sub.className = 'sub-board';
+
+        const subWin = state.macroWinners[b];
+        const allowed = isBoardAllowed(b);
+
+        if (subWin === 'X') sub.classList.add('won-x');
+        else if (subWin === 'O') sub.classList.add('won-o');
+
+        if (!state.gameOver) {
+          if (isEraser) {
+            if (subWin === null) sub.classList.add('eraser-target');
+            else sub.classList.add('dimmed');
+          } else {
+            if (allowed) sub.classList.add('allowed');
+            else sub.classList.add('dimmed');
+          }
+        }
+
+        // 內層白色粉筆格線 SVG
+        const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        lines.setAttribute('viewBox', '0 0 90 90');
+        lines.setAttribute('class', 'board-lines-svg');
+        lines.innerHTML = `
+          <line x1="30" y1="6" x2="30" y2="84" stroke="rgba(242,244,236,0.65)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="60" y1="6" x2="60" y2="84" stroke="rgba(242,244,236,0.65)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="6" y1="30" x2="84" y2="30" stroke="rgba(242,244,236,0.65)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="6" y1="60" x2="84" y2="60" stroke="rgba(242,244,236,0.65)" stroke-width="2" stroke-linecap="round"/>
+        `;
+        sub.appendChild(lines);
+
+        const micro = document.createElement('div');
+        micro.className = 'micro-grid';
+
+        for (let c = 0; c < 9; c++) {
+          const btn = document.createElement('button');
+          btn.className = 'cell';
+          const val = state.boards[b][c];
+
+          if (state.lastMove && state.lastMove.b === b && state.lastMove.c === c) {
+            btn.classList.add('last-move');
+          }
+
+          if (val) {
+            btn.innerHTML = createMarkSVG(val, false);
+          }
+
+          const canClickEraser = isEraser && subWin === null && val === opp;
+          const canClickNormal = !isEraser && allowed && val === null && !state.gameOver && !state.aiThinking;
+
+          if (canClickEraser) {
+            btn.classList.add('erasable');
+            btn.onclick = () => handleCellClick(b, c);
+          } else if (canClickNormal) {
+            btn.onclick = () => handleCellClick(b, c);
+          } else {
+            btn.disabled = true;
+          }
+
+          micro.appendChild(btn);
+        }
+
+        sub.appendChild(micro);
+
+        // 若子棋盤已結束，覆蓋大粉筆標記
+        if (subWin) {
+          const overlay = document.createElement('div');
+          overlay.className = 'sub-win-overlay';
+          overlay.innerHTML = createMarkSVG(subWin, true);
+          sub.appendChild(overlay);
+        }
+
+        macroGrid.appendChild(sub);
+      }
+
+      // 更新回合提示
+      const turnEl = document.getElementById('turn-indicator');
+      const subStatus = document.getElementById('sub-status');
+      if (state.gameOver) {
+        turnEl.innerHTML = state.winner === 'T'
+          ? '<span>雙方平手！</span>'
+          : `<span style="color:${state.winner === 'X' ? 'var(--chalk-x)' : 'var(--chalk-o)'}">${state.winner === 'X' ? '✕ 玩家 X' : (state.mode === 'ai' ? '◯ AI 電腦' : '◯ 玩家 O')}</span><span>勝利</span>`;
+        subStatus.textContent = '點擊「新一局」再次對戰';
+      } else {
+        const isX = state.currentPlayer === 'X';
+        turnEl.innerHTML = `
+          <span style="color:${isX ? 'var(--chalk-x)' : 'var(--chalk-o)'}">${isX ? '✕' : '◯'}</span>
+          <span>${isX ? '玩家 X' : (state.mode === 'ai' ? 'AI 思考中...' : '玩家 O')}</span>
+        `;
+        if (state.activeSkill === 'wildcard') {
+          subStatus.textContent = '🌟 破局粉筆啟動：任選一個未結束棋盤！';
+        } else if (state.activeSkill === 'eraser') {
+          subStatus.textContent = '🧽 板擦啟動：點擊對手任一顆棋子抹除！';
+        } else if (state.nextBoard === null) {
+          subStatus.textContent = '自由行動：可於任意亮框棋盤落子！';
+        } else {
+          const posNames = ['左上', '中上', '右上', '左中', '正中', '右中', '左下', '中下', '右下'];
+          subStatus.textContent = `強制區域：請下在「${posNames[state.nextBoard]}」子棋盤`;
+        }
+      }
+
+      // 更新戰績與按鈕
+      document.getElementById('score-x').textContent = state.scores.X;
+      document.getElementById('score-o').textContent = state.scores.O;
+      document.getElementById('score-t').textContent = state.scores.T;
+      document.getElementById('btn-undo').disabled = state.history.length === 0 || state.aiThinking;
+
+      // 更新技能按鈕
+      const wCount = state.skills[state.currentPlayer].wildcard;
+      const eCount = state.skills[state.currentPlayer].eraser;
+      document.getElementById('wildcard-count').textContent = wCount;
+      document.getElementById('eraser-count').textContent = eCount;
+      const btnW = document.getElementById('btn-wildcard');
+      const btnE = document.getElementById('btn-eraser');
+      btnW.disabled = wCount <= 0 || state.gameOver || state.aiThinking;
+      btnE.disabled = eCount <= 0 || state.gameOver || state.aiThinking;
+      btnW.classList.toggle('skill-active', state.activeSkill === 'wildcard');
+      btnE.classList.toggle('skill-active', state.activeSkill === 'eraser');
+      document.getElementById('skill-hint').textContent = state.activeSkill ? '再次點擊技能按鈕可取消使用' : '';
+    }
+
+    // ====== 粉筆紙屑慶祝動畫 ======
+    function launchConfetti(winner) {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+
+      const palette = winner === 'X'
+        ? ['#a6b4ff', '#f6e79c', '#f2f4ec']
+        : winner === 'O'
+          ? ['#f7a6a1', '#f6e79c', '#f2f4ec']
+          : ['#f2f4ec', '#f6e79c'];
+
+      const particles = Array.from({ length: 70 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 0.7) * 11,
+        size: 4 + Math.random() * 5,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        life: 1
+      }));
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.25;
+          p.life -= 0.015;
+          if (p.life > 0) {
+            alive = true;
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (alive) requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    // 初始化
+    window.onload = function () {
+      render();
+    };
   </script>
 </body>
 </html>
